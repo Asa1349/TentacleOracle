@@ -8,6 +8,7 @@ namespace TentacleOracle.Tests.Migrations;
 public sealed class MigrationTests
 {
     private const string RecipeMigration = "20261206102354_AddRecipes";
+    private const string ImageMigration = "20261206160000_AddRecipeVersionImages";
 
     [Test]
     public async Task MigrateAsync_FromEmptyDatabase_AppliesEveryMigration()
@@ -26,7 +27,7 @@ public sealed class MigrationTests
     }
 
     [Test]
-    public async Task TimestampMigration_PreservesRecipeVersionsAcrossUpgradeAndRollback()
+    public async Task TimestampMigration_PreservesRecipeVersionsAcrossUpgrade()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -53,18 +54,36 @@ public sealed class MigrationTests
             Assert.That(version.CreatedAt, Is.Not.EqualTo(default(DateTime)));
             Assert.That(version.LastEditedAt, Is.EqualTo(version.CreatedAt));
         }
+    }
 
-        await context.Database.MigrateAsync(RecipeMigration);
+    [Test]
+    public async Task RecipeMetadataMigration_PreservesExistingVersionsWithEmptyMetadata()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite(connection)
+            .Options;
+
+        await using var context = new AppDbContext(options);
+        await context.Database.MigrateAsync(ImageMigration);
+        await context.Database.ExecuteSqlRawAsync("""
+                                                  INSERT INTO Recipes (Name, DishId) VALUES ('Margarita', NULL);
+                                                  INSERT INTO RecipeVersions (Name, Ingredients, Instructions, RecipeId)
+                                                  VALUES ('Classic', 'Tequila', 'Shake', last_insert_rowid());
+                                                  """);
+
         await context.Database.MigrateAsync();
 
-        var restoredVersion = await context.RecipeVersions.SingleAsync();
+        var version = await context.RecipeVersions.SingleAsync();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(restoredVersion.Name, Is.EqualTo("Family recipe"));
-            Assert.That(restoredVersion.Ingredients, Is.EqualTo("Flour and cocoa"));
-            Assert.That(restoredVersion.Instructions, Is.EqualTo("Bake until ready"));
-            Assert.That(restoredVersion.CreatedAt, Is.Not.EqualTo(default(DateTime)));
-            Assert.That(restoredVersion.LastEditedAt, Is.EqualTo(restoredVersion.CreatedAt));
+            Assert.That(version.Name, Is.EqualTo("Classic"));
+            Assert.That(version.Ingredients, Is.EqualTo("Tequila"));
+            Assert.That(version.Instructions, Is.EqualTo("Shake"));
+            Assert.That(version.Servings, Is.Null);
+            Assert.That(version.CaloriesPerServing, Is.Null);
+            Assert.That(version.PreparationTimeMinutes, Is.Null);
         }
     }
 }

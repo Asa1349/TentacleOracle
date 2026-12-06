@@ -99,6 +99,9 @@ namespace TentacleOracle.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("CaloriesPerServing")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
@@ -117,6 +120,11 @@ namespace TentacleOracle.Migrations
                         .HasColumnType("TEXT")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("PdfFileName")
                         .HasMaxLength(255)
                         .HasColumnType("TEXT");
@@ -128,12 +136,13 @@ namespace TentacleOracle.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
+                    b.Property<int?>("PreparationTimeMinutes")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Servings")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Type")
@@ -216,14 +225,14 @@ namespace TentacleOracle.Migrations
                     b.Navigation("RecipeVersion");
                 });
 
-            modelBuilder.Entity("TentacleOracle.Models.RecipeVersion", b =>
-                {
-                    b.Navigation("Images");
-                });
-
             modelBuilder.Entity("TentacleOracle.Models.Recipe", b =>
                 {
                     b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("TentacleOracle.Models.RecipeVersion", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }
