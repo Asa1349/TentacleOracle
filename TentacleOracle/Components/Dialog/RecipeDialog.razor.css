@@ -94,9 +94,13 @@
 }
 
 .recipe-dialog-actions {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    background: var(--color-background);
 }
 
 .recipe-dialog-add-actions,
@@ -132,7 +136,12 @@
     }
 
     .recipe-dialog-actions {
+        grid-row: 1;
         align-items: flex-end;
+    }
+
+    .recipe-editor-main {
+        grid-row: 2;
     }
 }
 

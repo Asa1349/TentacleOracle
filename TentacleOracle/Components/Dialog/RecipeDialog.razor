@@ -86,13 +86,10 @@
                                                 Add Picture
                                             </button>
                                         }
-                                        @if (_model.Versions.Count > 1)
-                                        {
-                                            <button type="button" class="styled-button"
-                                                    @onclick="() => RemoveVersion(version)">
-                                                Remove version
-                                            </button>
-                                        }
+                                        <button type="button" class="styled-button"
+                                                @onclick="() => RemoveVersion(version)">
+                                            Remove version
+                                        </button>
                                     </div>
                                 </fieldset>
                             }

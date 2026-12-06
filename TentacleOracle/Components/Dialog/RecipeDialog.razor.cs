@@ -73,7 +73,6 @@ public partial class RecipeDialog : LifetimeComponentBase
                 }).ToList()
             }
             : new RecipeInput();
-        if (_model.Versions.Count == 0) _model.Versions.Add(new RecipeVersionInput());
         _editContext = new EditContext(_model);
         _error = null;
     }
@@ -98,8 +97,7 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     private void RemoveVersion(RecipeVersionInput version)
     {
-        if (IsDisposed || _saving || _model.Versions.Count <= 1) return;
-        _model.Versions.Remove(version);
+        if (IsDisposed || _saving || !_model.Versions.Remove(version)) return;
         _editContext = new EditContext(_model);
     }
 
@@ -169,12 +167,12 @@ public partial class RecipeDialog : LifetimeComponentBase
         public string Name { get; set; } = string.Empty;
 
         public int? DishId { get; set; }
-        public List<RecipeVersionInput> Versions { get; set; } = [new()];
+        public List<RecipeVersionInput> Versions { get; set; } = [];
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (Versions.Count == 0)
-                yield return new ValidationResult("Add at least one text version.", [nameof(Versions)]);
+                yield return new ValidationResult("Add at least one version before saving.", [nameof(Versions)]);
 
             for (var index = 0; index < Versions.Count; index++)
             {
