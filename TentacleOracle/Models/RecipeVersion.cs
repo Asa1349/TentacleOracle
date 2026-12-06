@@ -29,4 +29,6 @@ public class RecipeVersion
 
     public int RecipeId { get; set; }
     public Recipe Recipe { get; set; } = null!;
+
+    public ICollection<RecipeVersionImage> Images { get; set; } = new List<RecipeVersionImage>();
 }

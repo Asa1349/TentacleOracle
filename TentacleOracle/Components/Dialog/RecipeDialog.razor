@@ -91,13 +91,43 @@
                                             <InputTextArea id="@($"recipe-instructions-{index}")"
                                                            @bind-Value="version.Instructions" rows="7"/>
                                         </div>
+                                        @if (version.Images.Count > 0)
+                                        {
+                                            <div class="recipe-version-images" aria-label="Attached pictures">
+                                                @foreach (var image in version.Images)
+                                                {
+                                                    <div @key="image" class="recipe-version-image-item">
+                                                        @if (image.Id > 0)
+                                                        {
+                                                            <img
+                                                                src="@($"/recipe-images/{image.StorageKey}/{image.Extension}")"
+                                                                alt="@image.FileName"/>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>@image.FileName</span>
+                                                        }
+                                                        <button type="button" class="styled-button"
+                                                                aria-label="Remove picture @image.FileName"
+                                                                @onclick="() => RemoveImageAsync(version, image)">
+                                                            Remove picture
+                                                        </button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
                                     }
                                     <div class="recipe-version-actions" role="group" aria-label="Version actions">
                                         @if (version.Type == RecipeVersionType.Text)
                                         {
-                                            <button type="button" class="styled-button recipe-version-picture">
+                                            <label class="styled-button recipe-version-picture"
+                                                   style="position:relative; overflow:hidden;">
                                                 Add picture
-                                            </button>
+                                                <InputFile OnChange="args => AddPicturesAsync(version, args)"
+                                                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                                           multiple disabled="@_saving"
+                                                           style="position:absolute; inset:0; opacity:0; width:100%; cursor:pointer;"/>
+                                            </label>
                                         }
                                         <button type="button" class="styled-button recipe-version-remove"
                                                 @onclick="() => RemoveVersionAsync(version)">

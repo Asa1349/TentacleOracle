@@ -16,6 +16,8 @@ public partial class RecipeDialog : LifetimeComponentBase
     private const string DropdownChevron =
         "<path d=\"M6 9l6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
 
+    private readonly List<string> _pendingImageKeys = [];
+
     private readonly List<string> _pendingPdfKeys = [];
 
     private string? _dishLoadError;
@@ -30,6 +32,8 @@ public partial class RecipeDialog : LifetimeComponentBase
     [Inject] private IRecipeService RecipeService { get; set; } = null!;
 
     [Inject] private IRecipePdfStorage PdfStorage { get; set; } = null!;
+
+    [Inject] private IRecipeImageStorage ImageStorage { get; set; } = null!;
 
     [Inject] private IDishService DishService { get; set; } = null!;
 
@@ -74,6 +78,7 @@ public partial class RecipeDialog : LifetimeComponentBase
     {
         if (IsDisposed || _saving) return;
         await CleanupPendingPdfsAsync();
+        await CleanupPendingImagesAsync();
         _model = RecipeToEdit is { } recipe
             ? new RecipeInput
             {
@@ -90,6 +95,14 @@ public partial class RecipeDialog : LifetimeComponentBase
                     PdfStorageKey = version.PdfStorageKey,
                     PdfFileName = version.PdfFileName,
                     PdfSizeBytes = version.PdfSizeBytes,
+                    Images = version.Images.Select(image => new RecipeVersionImage
+                    {
+                        Id = image.Id,
+                        StorageKey = image.StorageKey,
+                        FileName = image.FileName,
+                        Extension = image.Extension,
+                        SizeBytes = image.SizeBytes
+                    }).ToList(),
                     Ingredients = version.Ingredients,
                     Instructions = version.Instructions
                 }).ToList()
@@ -126,8 +139,100 @@ public partial class RecipeDialog : LifetimeComponentBase
             await DeletePendingPdfAsync(storageKey);
         }
 
+        foreach (var image in version.Images.Where(image => image.Id == 0).ToArray())
+        {
+            version.Images.Remove(image);
+            if (_pendingImageKeys.Remove(image.StorageKey)) await DeletePendingImageAsync(image.StorageKey);
+        }
+
         _editContext = new EditContext(_model);
     }
+
+    private async Task AddPicturesAsync(RecipeVersionInput version, InputFileChangeEventArgs args)
+    {
+        if (IsDisposed || _saving) return;
+        var remainingSlots = LocalRecipeImageStorage.MaxImagesPerVersion - version.Images.Count;
+        if (remainingSlots <= 0 || args.FileCount > remainingSlots)
+        {
+            _error = $"A version can have up to {LocalRecipeImageStorage.MaxImagesPerVersion} pictures.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            foreach (var file in args.GetMultipleFiles(remainingSlots))
+            {
+                var extension = Path.GetExtension(file.Name.Replace('\\', '/')).ToLowerInvariant();
+                if (file.Size == 0 || file.Size > LocalRecipeImageStorage.MaxFileSizeBytes)
+                {
+                    _error = "Pictures must be between 1 byte and 10 MB.";
+                    break;
+                }
+
+                if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+                {
+                    _error = "Please select JPG, PNG, or WebP pictures.";
+                    break;
+                }
+
+                await using var upload = file.OpenReadStream(LocalRecipeImageStorage.MaxFileSizeBytes, LifetimeToken);
+                await using var buffer = new MemoryStream();
+                await upload.CopyToAsync(buffer, LifetimeToken);
+                var bytes = buffer.ToArray();
+                if (!IsValidImage(extension, bytes))
+                {
+                    _error = $"{file.Name} is not a valid {extension.TrimStart('.').ToUpperInvariant()} image.";
+                    break;
+                }
+
+                buffer.Position = 0;
+                var storageKey = await ImageStorage.StoreAsync(extension, buffer, LifetimeToken);
+                _pendingImageKeys.Add(storageKey);
+                version.Images.Add(new RecipeVersionImage
+                {
+                    StorageKey = storageKey,
+                    FileName = Path.GetFileName(file.Name.Replace('\\', '/')),
+                    Extension = extension,
+                    SizeBytes = file.Size
+                });
+            }
+
+            _editContext = new EditContext(_model);
+        }
+        catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
+        {
+            // Expected when closing the dialog or leaving the page.
+        }
+        catch (Exception exception)
+        {
+            if (IsDisposed) return;
+            Logger.LogError(exception, "Could not upload recipe picture(s) for version {VersionName}.", version.Name);
+            _error = "One or more pictures could not be uploaded. Please try again.";
+        }
+        finally
+        {
+            if (!IsDisposed) _saving = false;
+        }
+    }
+
+    private async Task RemoveImageAsync(RecipeVersionInput version, RecipeVersionImage image)
+    {
+        if (IsDisposed || _saving || !version.Images.Remove(image)) return;
+        if (image.Id == 0 && _pendingImageKeys.Remove(image.StorageKey))
+            await DeletePendingImageAsync(image.StorageKey);
+        _editContext = new EditContext(_model);
+    }
+
+    private static bool IsValidImage(string extension, ReadOnlySpan<byte> bytes) => extension switch
+    {
+        ".jpg" or ".jpeg" => bytes.Length >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff,
+        ".png" => bytes.Length >= 8 &&
+                  bytes[..8].SequenceEqual(new byte[] { 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a }),
+        ".webp" => bytes.Length >= 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes[8..12].SequenceEqual("WEBP"u8),
+        _ => false
+    };
 
     private async Task AddPdfAsync(InputFileChangeEventArgs args)
     {
@@ -192,6 +297,7 @@ public partial class RecipeDialog : LifetimeComponentBase
     {
         if (IsDisposed || _saving) return;
         await CleanupPendingPdfsAsync();
+        await CleanupPendingImagesAsync();
         if (!IsDisposed) MudDialog.Cancel();
     }
 
@@ -209,6 +315,7 @@ public partial class RecipeDialog : LifetimeComponentBase
                 await RecipeService.AddRecipeAsync(recipe, LifetimeToken);
 
             _pendingPdfKeys.Clear();
+            _pendingImageKeys.Clear();
             await RecipeStateService.NotifyRecipesChangedAsync();
             if (!IsDisposed) MudDialog.Close(DialogResult.Ok(recipe));
         }
@@ -243,6 +350,14 @@ public partial class RecipeDialog : LifetimeComponentBase
             PdfStorageKey = version.PdfStorageKey,
             PdfFileName = version.PdfFileName,
             PdfSizeBytes = version.PdfSizeBytes,
+            Images = version.Images.Select(image => new RecipeVersionImage
+            {
+                Id = image.Id,
+                StorageKey = image.StorageKey,
+                FileName = image.FileName,
+                Extension = image.Extension,
+                SizeBytes = image.SizeBytes
+            }).ToList(),
             Ingredients = version.Type == RecipeVersionType.Text ? version.Ingredients.Trim() : string.Empty,
             Instructions = version.Type == RecipeVersionType.Text ? version.Instructions.Trim() : string.Empty
         }).ToList()
@@ -253,6 +368,13 @@ public partial class RecipeDialog : LifetimeComponentBase
         foreach (var storageKey in _pendingPdfKeys.ToArray())
             await DeletePendingPdfAsync(storageKey);
         _pendingPdfKeys.Clear();
+    }
+
+    private async Task CleanupPendingImagesAsync()
+    {
+        foreach (var storageKey in _pendingImageKeys.ToArray())
+            await DeletePendingImageAsync(storageKey);
+        _pendingImageKeys.Clear();
     }
 
     private async Task DeletePendingPdfAsync(string storageKey)
@@ -267,10 +389,23 @@ public partial class RecipeDialog : LifetimeComponentBase
         }
     }
 
+    private async Task DeletePendingImageAsync(string storageKey)
+    {
+        try
+        {
+            await ImageStorage.DeleteAsync(storageKey);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "Could not clean up temporary recipe image {StorageKey}.", storageKey);
+        }
+    }
+
     public override void Dispose()
     {
         if (IsDisposed) return;
         _ = CleanupPendingPdfsAsync();
+        _ = CleanupPendingImagesAsync();
         base.Dispose();
     }
 
@@ -340,6 +475,7 @@ public partial class RecipeDialog : LifetimeComponentBase
         public string? PdfStorageKey { get; set; }
         public string? PdfFileName { get; set; }
         public long? PdfSizeBytes { get; set; }
+        public List<RecipeVersionImage> Images { get; set; } = [];
         public string Ingredients { get; set; } = string.Empty;
         public string Instructions { get; set; } = string.Empty;
     }

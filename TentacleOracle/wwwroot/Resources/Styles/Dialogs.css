@@ -26,3 +26,36 @@
     font-size: .75rem;
 }
 
+.recipe-dialog .recipe-version-images,
+.recipe-version-dialog .recipe-version-picture-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+}
+
+.recipe-dialog .recipe-version-image-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.recipe-dialog .recipe-version-image-item img,
+.recipe-version-dialog .recipe-version-picture-gallery img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--color-surface-alt);
+    object-fit: cover;
+}
+
+.recipe-dialog .recipe-version-image-item > span {
+    overflow-wrap: anywhere;
+}
+
+.recipe-dialog .recipe-version-image-item .styled-button {
+    width: auto;
+    font-size: .75rem;
+}
+

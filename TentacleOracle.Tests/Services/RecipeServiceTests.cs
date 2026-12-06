@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -39,18 +40,72 @@ public sealed class RecipeServiceTests
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         var recipe = CreateRecipe("Chocolate cake", null,
-            CreateVersion("Small", "Flour", "Bake"), CreateVersion("Large", "More flour", "Bake longer"));
+            new RecipeVersion
+            {
+                Name = "Small",
+                Ingredients = "Flour",
+                Instructions = "Bake",
+                Images =
+                [
+                    new RecipeVersionImage
+                    {
+                        StorageKey = "image-key",
+                        FileName = "cake.jpg",
+                        Extension = ".jpg",
+                        SizeBytes = 1234
+                    }
+                ]
+            },
+            CreateVersion("Large", "More flour", "Bake longer"));
 
         await new RecipeService(database.ContextFactory).AddRecipeAsync(recipe);
 
         await using var context = await database.ContextFactory.CreateDbContextAsync();
-        var persisted = await context.Recipes.Include(item => item.Versions).SingleAsync();
+        var persisted = await context.Recipes.Include(item => item.Versions)
+            .ThenInclude(version => version.Images).SingleAsync();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(persisted.DishId, Is.Null);
             Assert.That(persisted.Versions.Select(version => version.Name),
                 Is.EquivalentTo(new[] { "Small", "Large" }));
+            Assert.That(persisted.Versions.Single(version => version.Name == "Small").Images.Single().FileName,
+                Is.EqualTo("cake.jpg"));
         }
+    }
+
+    [Test]
+    public async Task UpdateRecipeAsync_RemovesDeletedImageFromStorage()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var image = new RecipeVersionImage
+        {
+            StorageKey = "removed-image",
+            FileName = "cake.png",
+            Extension = ".png",
+            SizeBytes = 4321
+        };
+        var existingVersion = CreateVersion("Standard", "Flour", "Bake");
+        existingVersion.Images.Add(image);
+        var existing = CreateRecipe("Cake", null, existingVersion);
+        await using (var context = await database.ContextFactory.CreateDbContextAsync())
+        {
+            context.Recipes.Add(existing);
+            await context.SaveChangesAsync();
+        }
+
+        var imageStorage = new Mock<IRecipeImageStorage>(MockBehavior.Strict);
+        imageStorage.Setup(storage => storage.DeleteAsync("removed-image", It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var updatedVersion = CreateVersion("Standard", "Flour", "Bake");
+        updatedVersion.Id = existingVersion.Id;
+        var updated = CreateRecipe("Cake", null, updatedVersion);
+        updated.Id = existing.Id;
+
+        await new RecipeService(database.ContextFactory, imageStorage: imageStorage.Object).UpdateRecipeAsync(updated);
+
+        await using var verification = await database.ContextFactory.CreateDbContextAsync();
+        Assert.That(await verification.RecipeVersionImages.CountAsync(), Is.Zero);
+        imageStorage.VerifyAll();
     }
 
     [Test]

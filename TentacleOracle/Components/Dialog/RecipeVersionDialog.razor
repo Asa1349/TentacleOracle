@@ -23,6 +23,22 @@
                     <h3>Instructions</h3>
                     <p class="recipe-text">@Version.Instructions</p>
                 </section>
+                @if (Version.Images.Count > 0)
+                {
+                    <section class="recipe-version-pictures" aria-label="Pictures">
+                        <h3>Pictures</h3>
+                        <div class="recipe-version-picture-gallery">
+                            @foreach (var image in Version.Images)
+                            {
+                                <a href="@($"/recipe-images/{image.StorageKey}/{image.Extension}")"
+                                   target="_blank" rel="noopener noreferrer">
+                                    <img src="@($"/recipe-images/{image.StorageKey}/{image.Extension}")"
+                                         alt="@image.FileName" loading="lazy"/>
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
             </div>
         </article>
     </DialogContent>
