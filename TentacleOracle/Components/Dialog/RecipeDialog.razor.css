@@ -84,6 +84,11 @@
     justify-self: end;
 }
 
+.recipe-version-actions--remove-only > .styled-button:first-child {
+    grid-column: 3;
+    justify-self: end;
+}
+
 .recipe-version-fields legend {
     padding: 0 6px;
 }

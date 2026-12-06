@@ -3,6 +3,7 @@ using MudBlazor;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Components.Controls;
 using TentacleOracle.Components.Dialog;
+using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 
@@ -29,7 +30,7 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
 
     private async Task OpenVersionAsync(Recipe recipe, RecipeVersion version)
     {
-        if (IsDisposed) return;
+        if (IsDisposed || version.Type != RecipeVersionType.Text) return;
         var parameters = new DialogParameters<RecipeVersionDialog>
         {
             { dialog => dialog.RecipeName, recipe.Name },
@@ -43,6 +44,10 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
             MaxWidth = MaxWidth.Medium
         });
     }
+
+    private static bool IsWebUrl(string? value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
     private async Task LoadRecipesAsync()
     {

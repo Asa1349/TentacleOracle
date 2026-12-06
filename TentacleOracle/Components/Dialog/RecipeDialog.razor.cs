@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using TentacleOracle.Components.Base;
+using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 
@@ -65,6 +66,8 @@ public partial class RecipeDialog : LifetimeComponentBase
                 {
                     Id = version.Id,
                     Name = version.Name,
+                    Type = version.Type,
+                    Url = version.Url,
                     Ingredients = version.Ingredients,
                     Instructions = version.Instructions
                 }).ToList()
@@ -79,6 +82,17 @@ public partial class RecipeDialog : LifetimeComponentBase
     {
         if (IsDisposed || _saving) return;
         _model.Versions.Add(new RecipeVersionInput { Name = $"Version {_model.Versions.Count + 1}" });
+        _editContext = new EditContext(_model);
+    }
+
+    private void AddUrl()
+    {
+        if (IsDisposed || _saving) return;
+        _model.Versions.Add(new RecipeVersionInput
+        {
+            Name = $"Version {_model.Versions.Count + 1}",
+            Type = RecipeVersionType.Url
+        });
         _editContext = new EditContext(_model);
     }
 
@@ -141,8 +155,10 @@ public partial class RecipeDialog : LifetimeComponentBase
         {
             Id = version.Id,
             Name = version.Name.Trim(),
-            Ingredients = version.Ingredients.Trim(),
-            Instructions = version.Instructions.Trim()
+            Type = version.Type,
+            Url = string.IsNullOrWhiteSpace(version.Url) ? null : version.Url.Trim(),
+            Ingredients = version.Type == RecipeVersionType.Text ? version.Ingredients.Trim() : string.Empty,
+            Instructions = version.Type == RecipeVersionType.Text ? version.Instructions.Trim() : string.Empty
         }).ToList()
     };
 
@@ -168,12 +184,29 @@ public partial class RecipeDialog : LifetimeComponentBase
                 else if (version.Name.Length > 100)
                     yield return new ValidationResult($"Version {index + 1} name must be at most 100 characters.",
                         [nameof(Versions)]);
-                if (string.IsNullOrWhiteSpace(version.Ingredients))
-                    yield return new ValidationResult($"Enter ingredients for version {index + 1}.",
+
+                if (version.Type == RecipeVersionType.Url)
+                {
+                    if (version.Url?.Length > 2048
+                        || !Uri.TryCreate(version.Url, UriKind.Absolute, out var uri)
+                        || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                        yield return new ValidationResult($"Enter a valid http or https URL for version {index + 1}.",
+                            [nameof(Versions)]);
+                }
+                else if (version.Type == RecipeVersionType.Text)
+                {
+                    if (string.IsNullOrWhiteSpace(version.Ingredients))
+                        yield return new ValidationResult($"Enter ingredients for version {index + 1}.",
+                            [nameof(Versions)]);
+                    if (string.IsNullOrWhiteSpace(version.Instructions))
+                        yield return new ValidationResult($"Enter instructions for version {index + 1}.",
+                            [nameof(Versions)]);
+                }
+                else
+                {
+                    yield return new ValidationResult($"Version {index + 1} has an unsupported type.",
                         [nameof(Versions)]);
-                if (string.IsNullOrWhiteSpace(version.Instructions))
-                    yield return new ValidationResult($"Enter instructions for version {index + 1}.",
-                        [nameof(Versions)]);
+                }
             }
         }
     }
@@ -182,6 +215,8 @@ public partial class RecipeDialog : LifetimeComponentBase
     {
         public int Id { get; set; }
         public string Name { get; set; } = "Standard";
+        public RecipeVersionType Type { get; set; }
+        public string? Url { get; set; }
         public string Ingredients { get; set; } = string.Empty;
         public string Instructions { get; set; } = string.Empty;
     }

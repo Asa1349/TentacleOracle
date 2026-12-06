@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 using TentacleOracle.Tests.TestData;
@@ -49,6 +50,32 @@ public sealed class RecipeServiceTests
             Assert.That(persisted.DishId, Is.Null);
             Assert.That(persisted.Versions.Select(version => version.Name),
                 Is.EquivalentTo(new[] { "Small", "Large" }));
+        }
+    }
+
+    [Test]
+    public async Task AddRecipeAsync_PersistsUrlVersion()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var url = "https://example.com/recipe";
+        var recipe = CreateRecipe("Soup", null, new RecipeVersion
+        {
+            Type = RecipeVersionType.Url,
+            Name = "Chefkoch",
+            Url = url,
+            Ingredients = string.Empty,
+            Instructions = string.Empty
+        });
+
+        await new RecipeService(database.ContextFactory).AddRecipeAsync(recipe);
+
+        await using var context = await database.ContextFactory.CreateDbContextAsync();
+        var persisted = await context.RecipeVersions.SingleAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(persisted.Type, Is.EqualTo(RecipeVersionType.Url));
+            Assert.That(persisted.Name, Is.EqualTo("Chefkoch"));
+            Assert.That(persisted.Url, Is.EqualTo(url));
         }
     }
 

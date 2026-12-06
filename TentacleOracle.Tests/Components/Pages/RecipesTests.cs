@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using MudBlazor;
 using TentacleOracle.Components.Pages;
+using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 using TestContext = Bunit.TestContext;
@@ -24,11 +25,18 @@ public sealed class RecipesTests
             Ingredients = "Flour",
             Instructions = "Bake"
         };
+        var urlVersion = new RecipeVersion
+        {
+            Id = 2,
+            Type = RecipeVersionType.Url,
+            Name = "Chefkoch",
+            Url = "https://example.com/recipe"
+        };
         var recipe = new Recipe
         {
             Id = 1,
             Name = "Chocolate cake",
-            Versions = [version]
+            Versions = [version, urlVersion]
         };
         var recipeService = new Mock<IRecipeService>(MockBehavior.Strict);
         recipeService.Setup(service => service.GetRecipesAsync(It.IsAny<CancellationToken>()))
@@ -46,7 +54,10 @@ public sealed class RecipesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(cut.Find("tbody tr").TextContent, Does.Contain("Chocolate cake"));
-            Assert.That(cut.Find(".recipe-version-link").TextContent, Is.EqualTo("Family version"));
+            Assert.That(cut.Find("button.recipe-version-link").TextContent, Is.EqualTo("Family version"));
+            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("href"), Is.EqualTo(urlVersion.Url));
+            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("target"), Is.EqualTo("_blank"));
+            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("rel"), Is.EqualTo("noopener noreferrer"));
             Assert.That(recipeState.SelectedRecipe, Is.SameAs(recipe));
             Assert.That(cut.Find("tbody tr").ClassList, Does.Contain("selected"));
         }

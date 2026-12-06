@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TentacleOracle.Enums;
 
 namespace TentacleOracle.Models;
 
@@ -11,6 +12,10 @@ public class RecipeVersion
     [Required] public string Ingredients { get; set; } = string.Empty;
 
     [Required] public string Instructions { get; set; } = string.Empty;
+
+    public RecipeVersionType Type { get; set; }
+
+    [MaxLength(2048)] public string? Url { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

@@ -1,4 +1,5 @@
 @namespace TentacleOracle.Components.Dialog
+@using TentacleOracle.Enums
 @inherits TentacleOracle.Components.Base.LifetimeComponentBase
 
 <MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);" ContentClass="pa-0">
@@ -54,21 +55,37 @@
                                         <InputText id="@($"recipe-version-name-{index}")" @bind-Value="version.Name"
                                                    maxlength="100"/>
                                     </div>
-                                    <div class="form-field">
-                                        <label for="@($"recipe-ingredients-{index}")">Ingredients</label>
-                                        <InputTextArea id="@($"recipe-ingredients-{index}")"
-                                                       @bind-Value="version.Ingredients" rows="5"/>
-                                    </div>
-                                    <div class="form-field">
-                                        <label for="@($"recipe-instructions-{index}")">Instructions</label>
-                                        <InputTextArea id="@($"recipe-instructions-{index}")"
-                                                       @bind-Value="version.Instructions" rows="7"/>
-                                    </div>
-                                    <div class="recipe-version-actions" role="group" aria-label="Version actions">
-                                        <button type="button" class="styled-button"
-                                                @onclick="() => AddPicture(version)">
-                                            Add Picture
-                                        </button>
+                                    @if (version.Type == RecipeVersionType.Url)
+                                    {
+                                        <div class="form-field">
+                                            <label for="@($"recipe-url-{index}")">URL</label>
+                                            <InputText id="@($"recipe-url-{index}")" @bind-Value="version.Url"
+                                                       maxlength="2048" type="url" placeholder="https://…"/>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="form-field">
+                                            <label for="@($"recipe-ingredients-{index}")">Ingredients</label>
+                                            <InputTextArea id="@($"recipe-ingredients-{index}")"
+                                                           @bind-Value="version.Ingredients" rows="5"/>
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="@($"recipe-instructions-{index}")">Instructions</label>
+                                            <InputTextArea id="@($"recipe-instructions-{index}")"
+                                                           @bind-Value="version.Instructions" rows="7"/>
+                                        </div>
+                                    }
+                                    <div
+                                        class="recipe-version-actions @(version.Type == RecipeVersionType.Url ? "recipe-version-actions--remove-only" : "")"
+                                        role="group" aria-label="Version actions">
+                                        @if (version.Type == RecipeVersionType.Text)
+                                        {
+                                            <button type="button" class="styled-button"
+                                                    @onclick="() => AddPicture(version)">
+                                                Add Picture
+                                            </button>
+                                        }
                                         @if (_model.Versions.Count > 1)
                                         {
                                             <button type="button" class="styled-button"
@@ -85,8 +102,10 @@
                     <div class="recipe-dialog-actions">
                         <div class="recipe-dialog-add-actions">
                             <button type="button" class="styled-button" @onclick="AddVersion">Add version</button>
-                            <button type="button" class="styled-button" @onclick="AddVersion">Add PDF</button>
-                            <button type="button" class="styled-button" @onclick="AddVersion">Add URL</button>
+                            <button type="button" class="styled-button" disabled
+                                    title="PDF support is not available yet">Add PDF
+                            </button>
+                            <button type="button" class="styled-button" @onclick="AddUrl">Add URL</button>
                         </div>
                         <div class="recipe-dialog-save-actions">
                             <button type="submit" class="styled-button" disabled="@_saving">

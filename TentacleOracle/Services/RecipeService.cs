@@ -48,6 +48,8 @@ public sealed class RecipeService(IDbContextFactory<AppDbContext> contextFactory
             if (version.Id > 0 && existingVersions.Remove(version.Id, out var existingVersion))
             {
                 existingVersion.Name = version.Name.Trim();
+                existingVersion.Type = version.Type;
+                existingVersion.Url = version.Url?.Trim();
                 existingVersion.Ingredients = version.Ingredients.Trim();
                 existingVersion.Instructions = version.Instructions.Trim();
                 existingVersion.LastEditedAt = editedAt;
@@ -79,6 +81,8 @@ public sealed class RecipeService(IDbContextFactory<AppDbContext> contextFactory
     private static RecipeVersion CreateVersion(RecipeVersion version, DateTime createdAt) => new()
     {
         Name = version.Name.Trim(),
+        Type = version.Type,
+        Url = version.Url?.Trim(),
         Ingredients = version.Ingredients.Trim(),
         Instructions = version.Instructions.Trim(),
         CreatedAt = createdAt,
