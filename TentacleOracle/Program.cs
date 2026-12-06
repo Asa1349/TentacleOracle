@@ -44,10 +44,12 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddMudServices();
 builder.Services.AddScoped<IDishService, DishService>();
+builder.Services.AddScoped<IRecipeService, RecipeService>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IMealPlanGenerator, MealPlanGenerator>();
 builder.Services.AddTransient<MealPlanService>();
 builder.Services.AddScoped<DishStateService>();
+builder.Services.AddScoped<RecipeStateService>();
 builder.Services.AddScoped<SettingsStateService>();
 builder.Services.AddScoped<NavigationStateService>();
 
