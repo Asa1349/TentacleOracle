@@ -49,7 +49,19 @@
                             {
                                 var version = _model.Versions[index];
                                 <fieldset @key="version" class="recipe-version-fields">
-                                    <legend>@version.Name</legend>
+                                    <legend>
+                                        <span class="recipe-version-title">@version.Name</span>
+                                        <span class="recipe-version-timestamps">
+                                            @if (version.CreatedAt is { } createdAt)
+                                            {
+                                                <span>@GetTimestampLabel(version.Type): @FormatTimestamp(createdAt)</span>
+                                            }
+                                            @if (version is { Type: RecipeVersionType.Text, LastEditedAt: { } lastEditedAt })
+                                            {
+                                                <span>Last edited: @FormatTimestamp(lastEditedAt)</span>
+                                            }
+                                        </span>
+                                    </legend>
                                     <div class="form-field">
                                         <label for="@($"recipe-version-name-{index}")">Version name</label>
                                         <InputText id="@($"recipe-version-name-{index}")" @bind-Value="version.Name"
@@ -80,22 +92,14 @@
                                                            @bind-Value="version.Instructions" rows="7"/>
                                         </div>
                                     }
-                                    @if (version.CreatedAt is { } createdAt)
-                                    {
-                                        <p class="recipe-version-timestamp">
-                                            @GetTimestampLabel(version.Type): @FormatTimestamp(createdAt)
-                                        </p>
-                                    }
-                                    @if (version.Type == RecipeVersionType.Text && version.LastEditedAt is { } lastEditedAt)
-                                    {
-                                        <p class="recipe-version-timestamp">
-                                            Last edited: @FormatTimestamp(lastEditedAt)
-                                        </p>
-                                    }
-                                    <div
-                                        class="recipe-version-actions @(version.Type != RecipeVersionType.Text ? "recipe-version-actions--remove-only" : "")"
-                                        role="group" aria-label="Version actions">
-                                        <button type="button" class="styled-button"
+                                    <div class="recipe-version-actions" role="group" aria-label="Version actions">
+                                        @if (version.Type == RecipeVersionType.Text)
+                                        {
+                                            <button type="button" class="styled-button recipe-version-picture">
+                                                Add picture
+                                            </button>
+                                        }
+                                        <button type="button" class="styled-button recipe-version-remove"
                                                 @onclick="() => RemoveVersionAsync(version)">
                                             Remove version
                                         </button>

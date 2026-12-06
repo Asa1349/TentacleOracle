@@ -18,3 +18,11 @@
     font-size: 1.1rem;
     font-weight: 600;
 }
+
+.recipe-dialog .recipe-version-timestamps,
+.recipe-dialog .recipe-version-timestamps > span,
+.recipe-version-dialog .recipe-version-metadata,
+.recipe-version-dialog .recipe-version-metadata > span {
+    font-size: .75rem;
+}
+
