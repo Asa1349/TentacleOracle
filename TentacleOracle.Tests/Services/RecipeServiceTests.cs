@@ -45,6 +45,9 @@ public sealed class RecipeServiceTests
                 Name = "Small",
                 Ingredients = "Flour",
                 Instructions = "Bake",
+                Servings = 4,
+                CaloriesPerServing = 350,
+                PreparationTimeMinutes = 45,
                 Images =
                 [
                     new RecipeVersionImage
@@ -68,8 +71,11 @@ public sealed class RecipeServiceTests
             Assert.That(persisted.DishId, Is.Null);
             Assert.That(persisted.Versions.Select(version => version.Name),
                 Is.EquivalentTo(new[] { "Small", "Large" }));
-            Assert.That(persisted.Versions.Single(version => version.Name == "Small").Images.Single().FileName,
-                Is.EqualTo("cake.jpg"));
+            var smallVersion = persisted.Versions.Single(version => version.Name == "Small");
+            Assert.That(smallVersion.Images.Single().FileName, Is.EqualTo("cake.jpg"));
+            Assert.That(smallVersion.Servings, Is.EqualTo(4));
+            Assert.That(smallVersion.CaloriesPerServing, Is.EqualTo(350));
+            Assert.That(smallVersion.PreparationTimeMinutes, Is.EqualTo(45));
         }
     }
 
@@ -151,6 +157,9 @@ public sealed class RecipeServiceTests
 
         var updatedVersion = CreateVersion("New version", "New ingredients", "New steps");
         updatedVersion.Id = existingVersion.Id;
+        updatedVersion.Servings = 6;
+        updatedVersion.CaloriesPerServing = 280;
+        updatedVersion.PreparationTimeMinutes = 30;
         var updated = CreateRecipe("New name", null, updatedVersion);
         updated.Id = existing.Id;
         await new RecipeService(database.ContextFactory).UpdateRecipeAsync(updated);
@@ -164,6 +173,9 @@ public sealed class RecipeServiceTests
             Assert.That(persisted.Versions.Single().Name, Is.EqualTo("New version"));
             Assert.That(persisted.Versions.Single().CreatedAt, Is.EqualTo(createdAt));
             Assert.That(persisted.Versions.Single().LastEditedAt, Is.GreaterThan(createdAt));
+            Assert.That(persisted.Versions.Single().Servings, Is.EqualTo(6));
+            Assert.That(persisted.Versions.Single().CaloriesPerServing, Is.EqualTo(280));
+            Assert.That(persisted.Versions.Single().PreparationTimeMinutes, Is.EqualTo(30));
         }
     }
 

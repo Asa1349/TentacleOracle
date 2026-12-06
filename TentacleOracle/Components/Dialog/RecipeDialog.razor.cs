@@ -95,6 +95,9 @@ public partial class RecipeDialog : LifetimeComponentBase
                     PdfStorageKey = version.PdfStorageKey,
                     PdfFileName = version.PdfFileName,
                     PdfSizeBytes = version.PdfSizeBytes,
+                    Servings = version.Servings,
+                    CaloriesPerServing = version.CaloriesPerServing,
+                    PreparationTimeMinutes = version.PreparationTimeMinutes,
                     Images = version.Images.Select(image => new RecipeVersionImage
                     {
                         Id = image.Id,
@@ -350,6 +353,9 @@ public partial class RecipeDialog : LifetimeComponentBase
             PdfStorageKey = version.PdfStorageKey,
             PdfFileName = version.PdfFileName,
             PdfSizeBytes = version.PdfSizeBytes,
+            Servings = version.Type == RecipeVersionType.Text ? version.Servings : null,
+            CaloriesPerServing = version.Type == RecipeVersionType.Text ? version.CaloriesPerServing : null,
+            PreparationTimeMinutes = version.Type == RecipeVersionType.Text ? version.PreparationTimeMinutes : null,
             Images = version.Images.Select(image => new RecipeVersionImage
             {
                 Id = image.Id,
@@ -448,6 +454,17 @@ public partial class RecipeDialog : LifetimeComponentBase
                     if (string.IsNullOrWhiteSpace(version.Instructions))
                         yield return new ValidationResult($"Enter instructions for version {index + 1}.",
                             [nameof(Versions)]);
+                    if (version.Servings is <= 0)
+                        yield return new ValidationResult(
+                            $"Servings for version {index + 1} must be greater than zero.",
+                            [nameof(Versions)]);
+                    if (version.CaloriesPerServing is < 0)
+                        yield return new ValidationResult($"Calories for version {index + 1} cannot be negative.",
+                            [nameof(Versions)]);
+                    if (version.PreparationTimeMinutes is < 0)
+                        yield return new ValidationResult(
+                            $"Preparation time for version {index + 1} cannot be negative.",
+                            [nameof(Versions)]);
                 }
                 else if (version.Type == RecipeVersionType.Pdf)
                 {
@@ -475,6 +492,9 @@ public partial class RecipeDialog : LifetimeComponentBase
         public string? PdfStorageKey { get; set; }
         public string? PdfFileName { get; set; }
         public long? PdfSizeBytes { get; set; }
+        public int? Servings { get; set; }
+        public int? CaloriesPerServing { get; set; }
+        public int? PreparationTimeMinutes { get; set; }
         public List<RecipeVersionImage> Images { get; set; } = [];
         public string Ingredients { get; set; } = string.Empty;
         public string Instructions { get; set; } = string.Empty;

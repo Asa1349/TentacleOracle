@@ -13,6 +13,12 @@ public class RecipeVersion
 
     [Required] public string Instructions { get; set; } = string.Empty;
 
+    public int? Servings { get; set; }
+
+    public int? CaloriesPerServing { get; set; }
+
+    public int? PreparationTimeMinutes { get; set; }
+
     public RecipeVersionType Type { get; set; }
 
     [MaxLength(2048)] public string? Url { get; set; }

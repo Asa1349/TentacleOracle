@@ -81,15 +81,36 @@
                                     }
                                     else
                                     {
-                                        <div class="form-field">
-                                            <label for="@($"recipe-ingredients-{index}")">Ingredients</label>
-                                            <InputTextArea id="@($"recipe-ingredients-{index}")"
-                                                           @bind-Value="version.Ingredients" rows="5"/>
+                                        <div class="recipe-version-text-fields">
+                                            <div class="form-field">
+                                                <label for="@($"recipe-ingredients-{index}")">Ingredients</label>
+                                                <InputTextArea id="@($"recipe-ingredients-{index}")"
+                                                               @bind-Value="version.Ingredients" rows="7"/>
+                                            </div>
+                                            <div class="form-field">
+                                                <label for="@($"recipe-instructions-{index}")">Instructions</label>
+                                                <InputTextArea id="@($"recipe-instructions-{index}")"
+                                                               @bind-Value="version.Instructions" rows="7"/>
+                                            </div>
                                         </div>
-                                        <div class="form-field">
-                                            <label for="@($"recipe-instructions-{index}")">Instructions</label>
-                                            <InputTextArea id="@($"recipe-instructions-{index}")"
-                                                           @bind-Value="version.Instructions" rows="7"/>
+                                        <div class="recipe-version-metadata-fields">
+                                            <div class="form-field">
+                                                <label for="@($"recipe-servings-{index}")">Servings</label>
+                                                <InputNumber id="@($"recipe-servings-{index}")"
+                                                             @bind-Value="version.Servings" min="1" step="1"/>
+                                            </div>
+                                            <div class="form-field">
+                                                <label for="@($"recipe-calories-{index}")">kcal per serving</label>
+                                                <InputNumber id="@($"recipe-calories-{index}")"
+                                                             @bind-Value="version.CaloriesPerServing" min="0" step="1"/>
+                                            </div>
+                                            <div class="form-field">
+                                                <label for="@($"recipe-preparation-time-{index}")">Preparation time
+                                                    (minutes)</label>
+                                                <InputNumber id="@($"recipe-preparation-time-{index}")"
+                                                             @bind-Value="version.PreparationTimeMinutes" min="0"
+                                                             step="1"/>
+                                            </div>
                                         </div>
                                         @if (version.Images.Count > 0)
                                         {

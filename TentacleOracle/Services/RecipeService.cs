@@ -60,6 +60,9 @@ public sealed class RecipeService(
                 existingVersion.Url = version.Url?.Trim();
                 existingVersion.Ingredients = version.Ingredients.Trim();
                 existingVersion.Instructions = version.Instructions.Trim();
+                existingVersion.Servings = version.Servings;
+                existingVersion.CaloriesPerServing = version.CaloriesPerServing;
+                existingVersion.PreparationTimeMinutes = version.PreparationTimeMinutes;
                 existingVersion.LastEditedAt = editedAt;
                 var existingImages = existingVersion.Images.ToDictionary(image => image.Id);
                 var updatedImages = new List<RecipeVersionImage>();
@@ -153,6 +156,9 @@ public sealed class RecipeService(
         PdfStorageKey = version.PdfStorageKey,
         PdfFileName = version.PdfFileName,
         PdfSizeBytes = version.PdfSizeBytes,
+        Servings = version.Servings,
+        CaloriesPerServing = version.CaloriesPerServing,
+        PreparationTimeMinutes = version.PreparationTimeMinutes,
         Ingredients = version.Ingredients.Trim(),
         Instructions = version.Instructions.Trim(),
         Images = version.Images.Select(CreateImage).ToList(),
