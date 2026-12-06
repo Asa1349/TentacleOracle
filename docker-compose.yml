@@ -14,9 +14,13 @@
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Data Source=/app/storage/database/TentacleOracle.db
       Storage__RecipePdfPath: /app/storage/recipe-pdfs
       Storage__RecipeImagePath: /app/storage/recipe-images
 
     volumes:
-      - ./TentacleOracle/database:/app/database
-      - ./TentacleOracle/storage:/app/storage
+      - type: bind
+        source: ${TENTACLE_ORACLE_STORAGE_PATH:?Set TENTACLE_ORACLE_STORAGE_PATH in .env}
+        target: /app/storage
+        bind:
+          create_host_path: true

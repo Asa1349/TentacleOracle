@@ -33,8 +33,10 @@ var isFileDatabase = sqliteBuilder.Mode != SqliteOpenMode.Memory
                      && sqliteBuilder.DataSource != ":memory:";
 if (isFileDatabase && !Path.IsPathRooted(sqliteBuilder.DataSource))
 {
-    sqliteBuilder.DataSource =
-        Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, sqliteBuilder.DataSource));
+    sqliteBuilder.DataSource = builder.Environment.IsDevelopment()
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "TentacleOracle", "development", "database", Path.GetFileName(sqliteBuilder.DataSource))
+        : Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, sqliteBuilder.DataSource));
 }
 
 var resolvedConnectionString = sqliteBuilder.ToString();

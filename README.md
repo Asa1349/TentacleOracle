@@ -38,17 +38,17 @@ The heart of the application is a custom selection algorithm that goes beyond si
 The solution includes unit tests using NUnit and Moq, Razor component tests with bUnit,
 and integration tests against an isolated SQLite database in memory. 
 
-## Recipe PDF storage
+## Data storage
 
-Recipe PDFs are stored outside the application database. Docker Compose already sets their container path to
-`/app/storage/recipe-pdfs` and bind-mounts it to the persistent host directory `TentacleOracle/storage`.
-No additional configuration is needed. 
+In the `Development` environment, the SQLite database, recipe PDFs, and pictures are stored under
+`%LOCALAPPDATA%/TentacleOracle/development`, separate from Docker data and the repository. In Docker, the
+database and uploaded files are stored together under `/app/storage`: the database in `database/`, PDFs in
+`recipe-pdfs/`, and pictures in `recipe-images/`. This container directory is a bind mount to the host
+directory selected by `TENTACLE_ORACLE_STORAGE_PATH` in the untracked `.env` file, so the data remains when the
+container is replaced. The bind mount is not a backup; loss or deletion of the host data directory can still
+result in data loss.
 
-## Recipe picture storage
-
-Text recipe versions support multiple JPG, PNG, and WebP pictures (up to 10 pictures per version, 10 MB each).
-Images are stored outside the database in `TentacleOracle/storage/recipe-images`, using the same persistent
-Docker bind mount as PDFs.
+Text recipe versions can contain up to 10 JPG, PNG, or WebP pictures, each up to 10 MB.
 
 ---
 

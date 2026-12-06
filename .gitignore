@@ -28,6 +28,7 @@ riderModule.iml
 # Data directory
 !data/.gitkeep
 /TentacleOracle/storage/
+/.env
 
 # Visual Studio cache/options
 .vs/

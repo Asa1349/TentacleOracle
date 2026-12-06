@@ -53,12 +53,16 @@ public sealed class LocalRecipePdfStorage(IConfiguration configuration, IWebHost
     private static string ResolveDirectory(IConfiguration configuration, IWebHostEnvironment environment)
     {
         var configuredPath = configuration["Storage:RecipePdfPath"];
-        if (!string.IsNullOrWhiteSpace(configuredPath))
-            return Path.GetFullPath(Path.IsPathRooted(configuredPath)
-                ? configuredPath
-                : Path.Combine(environment.ContentRootPath, configuredPath));
+        if (!string.IsNullOrWhiteSpace(configuredPath) && Path.IsPathRooted(configuredPath))
+            return Path.GetFullPath(configuredPath);
 
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(localAppData, "TentacleOracle", "recipe-pdfs");
+        if (string.Equals(environment.EnvironmentName, "Development", StringComparison.OrdinalIgnoreCase))
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "TentacleOracle", "development", "recipe-pdfs");
+
+        if (!string.IsNullOrWhiteSpace(configuredPath))
+            return Path.GetFullPath(Path.Combine(environment.ContentRootPath, configuredPath));
+
+        return Path.GetFullPath(Path.Combine(environment.ContentRootPath, "storage", "recipe-pdfs"));
     }
 }

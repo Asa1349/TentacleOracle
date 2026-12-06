@@ -65,12 +65,16 @@ public sealed class LocalRecipeImageStorage(IConfiguration configuration, IWebHo
     private static string ResolveDirectory(IConfiguration configuration, IWebHostEnvironment environment)
     {
         var configuredPath = configuration["Storage:RecipeImagePath"];
-        if (!string.IsNullOrWhiteSpace(configuredPath))
-            return Path.GetFullPath(Path.IsPathRooted(configuredPath)
-                ? configuredPath
-                : Path.Combine(environment.ContentRootPath, configuredPath));
+        if (!string.IsNullOrWhiteSpace(configuredPath) && Path.IsPathRooted(configuredPath))
+            return Path.GetFullPath(configuredPath);
 
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(localAppData, "TentacleOracle", "recipe-images");
+        if (string.Equals(environment.EnvironmentName, "Development", StringComparison.OrdinalIgnoreCase))
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "TentacleOracle", "development", "recipe-images");
+
+        if (!string.IsNullOrWhiteSpace(configuredPath))
+            return Path.GetFullPath(Path.Combine(environment.ContentRootPath, configuredPath));
+
+        return Path.GetFullPath(Path.Combine(environment.ContentRootPath, "storage", "recipe-images"));
     }
 }
