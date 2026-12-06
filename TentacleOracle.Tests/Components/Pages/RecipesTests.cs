@@ -15,6 +15,43 @@ namespace TentacleOracle.Tests.Components.Pages;
 public sealed class RecipesTests
 {
     [Test]
+    public async Task RecipesChanged_RendersNewRecipeWithoutPageReload()
+    {
+        using var context = new TestContext();
+        var recipe = new Recipe
+        {
+            Id = 1,
+            Name = "New recipe",
+            Versions =
+            [
+                new RecipeVersion
+                {
+                    Id = 1,
+                    Name = "Standard",
+                    Ingredients = "Flour",
+                    Instructions = "Bake"
+                }
+            ]
+        };
+        var recipeService = new Mock<IRecipeService>(MockBehavior.Strict);
+        recipeService.SetupSequence(service => service.GetRecipesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([])
+            .ReturnsAsync([recipe]);
+        var recipeState = new RecipeStateService();
+        context.Services.AddSingleton(new NavigationStateService());
+        context.Services.AddSingleton(recipeState);
+        context.Services.AddSingleton(recipeService.Object);
+        context.Services.AddSingleton(Mock.Of<IDialogService>());
+        var cut = context.RenderComponent<Recipes>();
+
+        Assert.That(cut.Markup, Does.Contain("No recipes found."));
+
+        await cut.InvokeAsync(recipeState.NotifyRecipesChangedAsync);
+
+        Assert.That(cut.Markup, Does.Contain("New recipe"));
+    }
+
+    [Test]
     public async Task RecipesPage_RendersVersionsAndSelectsRecipe()
     {
         using var context = new TestContext();

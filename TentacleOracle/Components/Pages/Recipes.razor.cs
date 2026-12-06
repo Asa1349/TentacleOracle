@@ -62,6 +62,7 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
             _loadError = null;
             if (selectedRecipeId is { } id)
                 RecipeStateService.SelectRecipe(_recipes.SingleOrDefault(recipe => recipe.Id == id));
+            await InvokeAsync(Refresh);
         }
         catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
         {
@@ -72,6 +73,7 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
             if (IsDisposed) return;
             Logger.LogError(exception, "Could not load recipes.");
             _loadError = "Recipes could not be loaded. Please reload the page.";
+            await InvokeAsync(Refresh);
         }
     }
 
