@@ -35,5 +35,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .WithOne(version => version.Recipe)
             .HasForeignKey(version => version.RecipeId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<RecipeVersion>(entity =>
+        {
+            entity.Property(version => version.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(version => version.LastEditedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
     }
 }
