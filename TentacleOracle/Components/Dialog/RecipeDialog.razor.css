@@ -156,6 +156,10 @@
     color: var(--color-error);
 }
 
+.recipe-name-error {
+    margin: 0;
+}
+
 .recipe-dialog .validation-message,
 .recipe-dialog [role="alert"] {
     color: var(--color-error);

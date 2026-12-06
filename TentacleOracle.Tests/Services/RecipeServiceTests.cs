@@ -36,6 +36,27 @@ public sealed class RecipeServiceTests
     }
 
     [Test]
+    public async Task RecipeNameExistsAsync_IgnoresCaseAndSurroundingWhitespaceAndCanExcludeCurrentRecipe()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var recipe = CreateRecipe("Rührei", null, CreateVersion("Standard", "Eggs", "Cook"));
+        await using (var context = await database.ContextFactory.CreateDbContextAsync())
+        {
+            context.Recipes.Add(recipe);
+            await context.SaveChangesAsync();
+        }
+
+        var service = new RecipeService(database.ContextFactory);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(await service.RecipeNameExistsAsync("  RÜHREI  "), Is.True);
+            Assert.That(await service.RecipeNameExistsAsync("Rührei", recipe.Id), Is.False);
+            Assert.That(await service.RecipeNameExistsAsync("Omelette"), Is.False);
+        }
+    }
+
+    [Test]
     public async Task AddRecipeAsync_PersistsStandaloneRecipeAndMultipleVersions()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();

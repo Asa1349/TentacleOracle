@@ -25,6 +25,7 @@ public partial class RecipeDialog : LifetimeComponentBase
     private EditContext _editContext = null!;
     private string? _error;
     private RecipeInput _model = new();
+    private string? _recipeNameError;
     private bool _saving;
 
     [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
@@ -113,7 +114,10 @@ public partial class RecipeDialog : LifetimeComponentBase
             : new RecipeInput();
         _editContext = new EditContext(_model);
         _error = null;
+        _recipeNameError = null;
     }
+
+    private void ClearRecipeNameError() => _recipeNameError = null;
 
     private void AddVersion()
     {
@@ -309,9 +313,17 @@ public partial class RecipeDialog : LifetimeComponentBase
         if (IsDisposed || _saving) return;
         _saving = true;
         _error = null;
+        _recipeNameError = null;
         try
         {
             var recipe = CreateRecipeFromInput();
+            if (await RecipeService.RecipeNameExistsAsync(recipe.Name, recipe.Id > 0 ? recipe.Id : null,
+                    LifetimeToken))
+            {
+                _recipeNameError = "A recipe with this name already exists. Please choose a different name.";
+                return;
+            }
+
             if (IsEditing)
                 await RecipeService.UpdateRecipeAsync(recipe, LifetimeToken);
             else

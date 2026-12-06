@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Data;
 using TentacleOracle.Enums;
@@ -21,6 +22,20 @@ public sealed class RecipeService(
             .ThenInclude(version => version.Images)
             .OrderBy(recipe => recipe.Name)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> RecipeNameExistsAsync(string name, int? excludingRecipeId = null,
+        CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var normalizedName = NormalizeRecipeName(name);
+        var existingNames = await db.Recipes.AsNoTracking()
+            .Where(recipe => recipe.Id != excludingRecipeId)
+            .Select(recipe => recipe.Name)
+            .ToListAsync(cancellationToken);
+
+        return existingNames.Any(existingName => StringComparer.OrdinalIgnoreCase.Equals(
+            NormalizeRecipeName(existingName), normalizedName));
     }
 
     public async Task AddRecipeAsync(Recipe recipe, CancellationToken cancellationToken = default)
@@ -173,4 +188,6 @@ public sealed class RecipeService(
         Extension = image.Extension,
         SizeBytes = image.SizeBytes
     };
+
+    private static string NormalizeRecipeName(string name) => name.Trim().Normalize(NormalizationForm.FormKC);
 }
