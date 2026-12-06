@@ -11,18 +11,32 @@
                 <div class="recipe-version-heading">
                     <h2 id="recipe-version-title">@Version.Name</h2>
                     <div class="recipe-version-metadata">
+                        @if (Version.Servings is not null)
+                        {
+                            <span>Servings: @Version.Servings</span>
+                        }
+                        @if (Version.CaloriesPerServing is not null)
+                        {
+                            <span>@Version.CaloriesPerServing kcal per serving</span>
+                        }
+                        @if (Version.PreparationTimeMinutes is not null)
+                        {
+                            <span>Preparation time: @Version.PreparationTimeMinutes min</span>
+                        }
                         <span>Created: @FormatDate(Version.CreatedAt)</span>
                         <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
                     </div>
                 </div>
-                <section>
-                    <h3>Ingredients</h3>
-                    <p class="recipe-text">@Version.Ingredients</p>
-                </section>
-                <section>
-                    <h3>Instructions</h3>
-                    <p class="recipe-text">@Version.Instructions</p>
-                </section>
+                <div class="recipe-version-text-columns">
+                    <section>
+                        <h3>Ingredients</h3>
+                        <p class="recipe-text">@Version.Ingredients</p>
+                    </section>
+                    <section>
+                        <h3>Instructions</h3>
+                        <p class="recipe-text">@Version.Instructions</p>
+                    </section>
+                </div>
                 @if (Version.Images.Count > 0)
                 {
                     <section class="recipe-version-pictures" aria-label="Pictures">
