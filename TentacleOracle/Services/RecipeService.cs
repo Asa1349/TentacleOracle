@@ -40,8 +40,27 @@ public sealed class RecipeService(IDbContextFactory<AppDbContext> contextFactory
 
         existing.Name = recipe.Name.Trim();
         existing.DishId = recipe.DishId;
-        db.RecipeVersions.RemoveRange(existing.Versions);
-        existing.Versions = recipe.Versions.Select(CreateVersion).ToList();
+        var existingVersions = existing.Versions.ToDictionary(version => version.Id);
+        var updatedVersions = new List<RecipeVersion>();
+        var editedAt = DateTime.UtcNow;
+        foreach (var version in recipe.Versions)
+        {
+            if (version.Id > 0 && existingVersions.Remove(version.Id, out var existingVersion))
+            {
+                existingVersion.Name = version.Name.Trim();
+                existingVersion.Ingredients = version.Ingredients.Trim();
+                existingVersion.Instructions = version.Instructions.Trim();
+                existingVersion.LastEditedAt = editedAt;
+                updatedVersions.Add(existingVersion);
+            }
+            else
+            {
+                updatedVersions.Add(CreateVersion(version, editedAt));
+            }
+        }
+
+        db.RecipeVersions.RemoveRange(existingVersions.Values);
+        existing.Versions = updatedVersions;
         await db.SaveChangesAsync(cancellationToken);
     }
 
@@ -55,10 +74,14 @@ public sealed class RecipeService(IDbContextFactory<AppDbContext> contextFactory
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    private static RecipeVersion CreateVersion(RecipeVersion version) => new()
+    private static RecipeVersion CreateVersion(RecipeVersion version) => CreateVersion(version, DateTime.UtcNow);
+
+    private static RecipeVersion CreateVersion(RecipeVersion version, DateTime createdAt) => new()
     {
         Name = version.Name.Trim(),
         Ingredients = version.Ingredients.Trim(),
-        Instructions = version.Instructions.Trim()
+        Instructions = version.Instructions.Trim(),
+        CreatedAt = createdAt,
+        LastEditedAt = createdAt
     };
 }

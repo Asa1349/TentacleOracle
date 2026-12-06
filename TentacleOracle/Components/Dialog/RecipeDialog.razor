@@ -3,7 +3,7 @@
 
 <MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);" ContentClass="pa-0">
     <DialogContent>
-        <div class="recipe-dialog" aria-labelledby="recipe-dialog-title">
+        <div class="dish-dialog recipe-dialog" aria-labelledby="recipe-dialog-title">
             <header class="dialog-header">
                 <h2 id="recipe-dialog-title">@(IsEditing ? "Edit Recipe" : "Add Recipe")</h2>
                 <button type="button" class="styled-button styled-button--icon" aria-label="Close dialog"
@@ -14,69 +14,88 @@
             <EditForm @key="_editContext" EditContext="_editContext" OnValidSubmit="SaveAsync" FormName="Recipe">
                 <DataAnnotationsValidator/>
                 <fieldset class="recipe-dialog-fields" disabled="@_saving">
-                    <div class="recipe-form-field">
-                        <label for="recipe-name">Recipe name</label>
-                        <InputText id="recipe-name" @bind-Value="_model.Name" maxlength="100" autofocus/>
-                        <ValidationMessage For="@(() => _model.Name)"/>
-                    </div>
-                    <div class="recipe-form-field">
-                        <label for="recipe-dish">Linked dish (optional)</label>
-                        <InputSelect id="recipe-dish" @bind-Value="_model.DishId">
-                            <option value="">No dish linked</option>
-                            @foreach (var dish in _dishes)
-                            {
-                                <option value="@dish.Id">@dish.Name</option>
-                            }
-                        </InputSelect>
-                        @if (_dishLoadError != null)
-                        {
-                            <p role="alert">@_dishLoadError</p>
-                        }
-                    </div>
-
-                    <section class="recipe-versions-editor" aria-labelledby="recipe-versions-title">
-                        <div class="recipe-versions-heading">
-                            <h3 id="recipe-versions-title">Text versions</h3>
-                            <button type="button" class="styled-button" @onclick="AddVersion">Add version</button>
+                    <div class="recipe-editor-main">
+                        <div class="form-field">
+                            <label for="recipe-name">Recipe name</label>
+                            <InputText id="recipe-name" @bind-Value="_model.Name" maxlength="100" autofocus/>
+                            <ValidationMessage For="@(() => _model.Name)"/>
                         </div>
-                        <ValidationMessage For="@(() => _model.Versions)"/>
-                        @for (var index = 0; index < _model.Versions.Count; index++)
-                        {
-                            var version = _model.Versions[index];
-                            <fieldset @key="version" class="recipe-version-fields">
-                                <legend>@version.Name</legend>
-                                <div class="recipe-form-field">
-                                    <label for="@($"recipe-version-name-{index}")">Version name</label>
-                                    <InputText id="@($"recipe-version-name-{index}")" @bind-Value="version.Name"
-                                               maxlength="100"/>
-                                </div>
-                                <div class="recipe-form-field">
-                                    <label for="@($"recipe-ingredients-{index}")">Ingredients</label>
-                                    <InputTextArea id="@($"recipe-ingredients-{index}")"
-                                                   @bind-Value="version.Ingredients" rows="5"/>
-                                </div>
-                                <div class="recipe-form-field">
-                                    <label for="@($"recipe-instructions-{index}")">Instructions</label>
-                                    <InputTextArea id="@($"recipe-instructions-{index}")"
-                                                   @bind-Value="version.Instructions" rows="7"/>
-                                </div>
-                                @if (_model.Versions.Count > 1)
+                        <div class="form-field">
+                            <label for="recipe-dish">Linked dish (optional)</label>
+                            <MudSelect T="int?" InputId="recipe-dish" @bind-Value="_model.DishId"
+                                       Class="dish-dropdown" PopoverClass="dish-dropdown-popover"
+                                       Underline="false" Margin="Margin.Dense" Dense="true"
+                                       OpenIcon="@DropdownChevron" CloseIcon="@DropdownChevron"
+                                       Disabled="@_saving">
+                                <MudSelectItem T="int?" Value="@((int?)null)">None</MudSelectItem>
+                                @foreach (var dish in _dishes)
                                 {
-                                    <button type="button" class="styled-button" @onclick="() => RemoveVersion(version)">
-                                        Remove version
-                                    </button>
+                                    <MudSelectItem T="int?" Value="@((int?)dish.Id)">@dish.Name</MudSelectItem>
                                 }
-                            </fieldset>
-                        }
-                    </section>
+                            </MudSelect>
+                            @if (_dishLoadError != null)
+                            {
+                                <p role="alert">@_dishLoadError</p>
+                            }
+                        </div>
+
+                        <section class="recipe-versions-editor" aria-labelledby="recipe-versions-title">
+                            <div class="recipe-versions-heading">
+                                <h3 id="recipe-versions-title">Text versions</h3>
+                            </div>
+                            <ValidationMessage For="@(() => _model.Versions)"/>
+                            @for (var index = 0; index < _model.Versions.Count; index++)
+                            {
+                                var version = _model.Versions[index];
+                                <fieldset @key="version" class="recipe-version-fields">
+                                    <legend>@version.Name</legend>
+                                    <div class="form-field">
+                                        <label for="@($"recipe-version-name-{index}")">Version name</label>
+                                        <InputText id="@($"recipe-version-name-{index}")" @bind-Value="version.Name"
+                                                   maxlength="100"/>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="@($"recipe-ingredients-{index}")">Ingredients</label>
+                                        <InputTextArea id="@($"recipe-ingredients-{index}")"
+                                                       @bind-Value="version.Ingredients" rows="5"/>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="@($"recipe-instructions-{index}")">Instructions</label>
+                                        <InputTextArea id="@($"recipe-instructions-{index}")"
+                                                       @bind-Value="version.Instructions" rows="7"/>
+                                    </div>
+                                    <div class="recipe-version-actions" role="group" aria-label="Version actions">
+                                        <button type="button" class="styled-button"
+                                                @onclick="() => AddPicture(version)">
+                                            Add Picture
+                                        </button>
+                                        @if (_model.Versions.Count > 1)
+                                        {
+                                            <button type="button" class="styled-button"
+                                                    @onclick="() => RemoveVersion(version)">
+                                                Remove version
+                                            </button>
+                                        }
+                                    </div>
+                                </fieldset>
+                            }
+                        </section>
+                    </div>
 
                     <div class="recipe-dialog-actions">
-                        <button type="submit" class="styled-button" disabled="@_saving">
-                            @(_saving ? "Saving…" : "Save")
-                        </button>
-                        <button type="button" class="styled-button" @onclick="Reset" disabled="@_saving">
-                            Reset
-                        </button>
+                        <div class="recipe-dialog-add-actions">
+                            <button type="button" class="styled-button" @onclick="AddVersion">Add version</button>
+                            <button type="button" class="styled-button" @onclick="AddVersion">Add PDF</button>
+                            <button type="button" class="styled-button" @onclick="AddVersion">Add URL</button>
+                        </div>
+                        <div class="recipe-dialog-save-actions">
+                            <button type="submit" class="styled-button" disabled="@_saving">
+                                @(_saving ? "Saving…" : "Save")
+                            </button>
+                            <button type="button" class="styled-button" @onclick="Reset" disabled="@_saving">
+                                Reset
+                            </button>
+                        </div>
                     </div>
                 </fieldset>
                 @if (_error != null)

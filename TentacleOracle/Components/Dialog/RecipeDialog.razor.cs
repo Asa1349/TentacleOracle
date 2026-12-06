@@ -10,6 +10,9 @@ namespace TentacleOracle.Components.Dialog;
 
 public partial class RecipeDialog : LifetimeComponentBase
 {
+    private const string DropdownChevron =
+        "<path d=\"M6 9l6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
+
     private string? _dishLoadError;
     private List<Dish> _dishes = [];
     private EditContext _editContext = null!;
@@ -60,6 +63,7 @@ public partial class RecipeDialog : LifetimeComponentBase
                 DishId = recipe.DishId,
                 Versions = recipe.Versions.Select(version => new RecipeVersionInput
                 {
+                    Id = version.Id,
                     Name = version.Name,
                     Ingredients = version.Ingredients,
                     Instructions = version.Instructions
@@ -83,6 +87,11 @@ public partial class RecipeDialog : LifetimeComponentBase
         if (IsDisposed || _saving || _model.Versions.Count <= 1) return;
         _model.Versions.Remove(version);
         _editContext = new EditContext(_model);
+    }
+
+    private void AddPicture(RecipeVersionInput version)
+    {
+        if (IsDisposed || _saving) return;
     }
 
     private void Cancel()
@@ -130,6 +139,7 @@ public partial class RecipeDialog : LifetimeComponentBase
         DishId = _model.DishId,
         Versions = _model.Versions.Select(version => new RecipeVersion
         {
+            Id = version.Id,
             Name = version.Name.Trim(),
             Ingredients = version.Ingredients.Trim(),
             Instructions = version.Instructions.Trim()
@@ -170,6 +180,7 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     private sealed class RecipeVersionInput
     {
+        public int Id { get; set; }
         public string Name { get; set; } = "Standard";
         public string Ingredients { get; set; } = string.Empty;
         public string Instructions { get; set; } = string.Empty;

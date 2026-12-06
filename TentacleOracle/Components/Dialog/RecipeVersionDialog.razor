@@ -1,21 +1,30 @@
-<MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);">
+<MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);" ContentClass="pa-0">
     <DialogContent>
-        <article class="recipe-version-view" aria-labelledby="recipe-version-title">
-            <header>
-                <h2 id="recipe-version-title">@RecipeName — @Version.Name</h2>
+        <article class="recipe-version-dialog" aria-labelledby="recipe-version-title">
+            <header class="dialog-header">
+                <h2>@(DishName ?? RecipeName)</h2>
+                <button type="button" class="styled-button styled-button--icon" aria-label="Close dialog"
+                        @onclick="Close">X
+                </button>
             </header>
-            <section>
-                <h3>Ingredients</h3>
-                <p class="recipe-text">@Version.Ingredients</p>
-            </section>
-            <section>
-                <h3>Instructions</h3>
-                <p class="recipe-text">@Version.Instructions</p>
-            </section>
+            <div class="recipe-version-content">
+                <div class="recipe-version-heading">
+                    <h2 id="recipe-version-title">@Version.Name</h2>
+                    <div class="recipe-version-metadata">
+                        <span>Created: @FormatDate(Version.CreatedAt)</span>
+                        <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
+                    </div>
+                </div>
+                <section>
+                    <h3>Ingredients</h3>
+                    <p class="recipe-text">@Version.Ingredients</p>
+                </section>
+                <section>
+                    <h3>Instructions</h3>
+                    <p class="recipe-text">@Version.Instructions</p>
+                </section>
+            </div>
         </article>
     </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="Close">Close</MudButton>
-    </DialogActions>
 </MudDialog>
 

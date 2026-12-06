@@ -12,6 +12,10 @@ public class RecipeVersion
 
     [Required] public string Instructions { get; set; } = string.Empty;
 
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime LastEditedAt { get; set; }
+
     public int RecipeId { get; set; }
     public Recipe Recipe { get; set; } = null!;
 }

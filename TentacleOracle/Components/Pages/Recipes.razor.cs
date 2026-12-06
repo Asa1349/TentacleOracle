@@ -33,10 +33,12 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
         var parameters = new DialogParameters<RecipeVersionDialog>
         {
             { dialog => dialog.RecipeName, recipe.Name },
+            { dialog => dialog.DishName, recipe.Dish?.Name },
             { dialog => dialog.Version, version }
         };
         await DialogService.ShowAsync<RecipeVersionDialog>(version.Name, parameters, new DialogOptions
         {
+            NoHeader = true,
             FullWidth = true,
             MaxWidth = MaxWidth.Medium
         });

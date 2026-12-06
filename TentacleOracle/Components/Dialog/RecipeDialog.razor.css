@@ -4,50 +4,30 @@
 }
 
 .recipe-dialog-fields {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 235px;
+    align-items: start;
+    gap: 40px;
     max-height: min(72vh, 900px);
     overflow-y: auto;
     margin: 0;
-    padding: 24px 28px;
+    padding: 32px 28px 44px;
     border: 0;
 }
 
-.recipe-form-field {
+.recipe-editor-main {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 20px;
+    min-width: 0;
 }
 
-.recipe-form-field label,
 .recipe-versions-heading h3,
 .recipe-version-fields legend {
     color: var(--color-accent);
 }
 
-.recipe-form-field input,
-.recipe-form-field select,
-.recipe-form-field textarea {
-    width: 100%;
-    min-width: 0;
-    padding: 6px 8px;
-    border: 1px solid transparent;
-    border-radius: 2px;
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-    color-scheme: dark;
-    font: inherit;
-}
-
-.recipe-form-field input:focus,
-.recipe-form-field select:focus,
-.recipe-form-field textarea:focus {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-}
-
-.recipe-form-field textarea {
+.recipe-dialog .form-field textarea {
     resize: vertical;
 }
 
@@ -70,11 +50,38 @@
     font-size: 1rem;
 }
 
+.recipe-dialog-actions .styled-button {
+    width: min(235px, 100%);
+    margin: 0;
+}
+
 .recipe-version-fields {
     display: grid;
     gap: 16px;
     padding: 16px;
     border: 1px solid var(--color-surface-alt);
+}
+
+.recipe-version-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 235px) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+}
+
+.recipe-version-actions .styled-button {
+    width: min(235px, 100%);
+    margin: 0;
+}
+
+.recipe-version-actions > .styled-button:first-child {
+    grid-column: 2;
+    justify-self: center;
+}
+
+.recipe-version-actions > .styled-button:nth-child(2) {
+    grid-column: 3;
+    justify-self: end;
 }
 
 .recipe-version-fields legend {
@@ -84,12 +91,20 @@
 .recipe-dialog-actions {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+}
+
+.recipe-dialog-add-actions,
+.recipe-dialog-save-actions {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
 }
 
-.recipe-dialog-actions .styled-button {
-    margin: 0;
+.recipe-dialog-add-actions {
+    margin-bottom: 44px;
 }
+
 
 .recipe-save-error {
     margin: 0;
@@ -105,8 +120,14 @@
 
 @media (max-width: 600px) {
     .recipe-dialog-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
         max-height: 75vh;
-        padding: 20px;
+        padding: 24px;
+    }
+
+    .recipe-dialog-actions {
+        align-items: flex-end;
     }
 }
 

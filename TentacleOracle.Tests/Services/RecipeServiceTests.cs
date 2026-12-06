@@ -53,17 +53,23 @@ public sealed class RecipeServiceTests
     }
 
     [Test]
-    public async Task UpdateRecipeAsync_UpdatesRecipeAndReplacesVersions()
+    public async Task UpdateRecipeAsync_UpdatesRecipeAndVersionTimestamps()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
-        var existing = CreateRecipe("Old name", null, CreateVersion("Old version", "Old ingredients", "Old steps"));
+        var createdAt = DateTime.UtcNow.AddDays(-1);
+        var existingVersion = CreateVersion("Old version", "Old ingredients", "Old steps");
+        existingVersion.CreatedAt = createdAt;
+        existingVersion.LastEditedAt = createdAt;
+        var existing = CreateRecipe("Old name", null, existingVersion);
         await using (var context = await database.ContextFactory.CreateDbContextAsync())
         {
             context.Recipes.Add(existing);
             await context.SaveChangesAsync();
         }
 
-        var updated = CreateRecipe("New name", null, CreateVersion("New version", "New ingredients", "New steps"));
+        var updatedVersion = CreateVersion("New version", "New ingredients", "New steps");
+        updatedVersion.Id = existingVersion.Id;
+        var updated = CreateRecipe("New name", null, updatedVersion);
         updated.Id = existing.Id;
         await new RecipeService(database.ContextFactory).UpdateRecipeAsync(updated);
 
@@ -74,6 +80,8 @@ public sealed class RecipeServiceTests
             Assert.That(persisted.Name, Is.EqualTo("New name"));
             Assert.That(persisted.Versions, Has.Count.EqualTo(1));
             Assert.That(persisted.Versions.Single().Name, Is.EqualTo("New version"));
+            Assert.That(persisted.Versions.Single().CreatedAt, Is.EqualTo(createdAt));
+            Assert.That(persisted.Versions.Single().LastEditedAt, Is.GreaterThan(createdAt));
         }
     }
 
