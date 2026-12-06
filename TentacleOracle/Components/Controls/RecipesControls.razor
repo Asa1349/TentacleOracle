@@ -1,24 +1,24 @@
-﻿<div class="button-container">
+﻿@inherits TentacleOracle.Components.Base.LifetimeComponentBase
+
+<div class="button-container">
     <div class="button-group">
-        <button class="styled-button" @onclick="AddRecipe">
+        <button class="styled-button" @onclick="AddRecipe" disabled="@IsBusy">
             Add Recipe
         </button>
 
         <button class="styled-button" @onclick="EditSelectedRecipe"
-                disabled="@(SelectedRecipe == null)">
+                disabled="@(IsBusy || SelectedRecipe == null)">
             Edit Recipe
         </button>
 
         <button class="styled-button"
                 @onclick="DeleteSelectedRecipe"
-                disabled="@(SelectedRecipe == null)">
+                disabled="@(IsBusy || SelectedRecipe == null)">
             Delete Recipe
         </button>
-
-        <button class="styled-button"
-                @onclick="PrintSelectedRecipe"
-                disabled="@(SelectedRecipe == null)">
-            Print Recipe
-        </button>
     </div>
+    @if (_error != null)
+    {
+        <p role="alert">@_error</p>
+    }
 </div>

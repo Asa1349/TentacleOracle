@@ -1,0 +1,112 @@
+.recipe-dialog {
+    background: var(--color-background);
+    color: var(--color-text-secondary);
+}
+
+.recipe-dialog-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-height: min(72vh, 900px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 24px 28px;
+    border: 0;
+}
+
+.recipe-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.recipe-form-field label,
+.recipe-versions-heading h3,
+.recipe-version-fields legend {
+    color: var(--color-accent);
+}
+
+.recipe-form-field input,
+.recipe-form-field select,
+.recipe-form-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    color-scheme: dark;
+    font: inherit;
+}
+
+.recipe-form-field input:focus,
+.recipe-form-field select:focus,
+.recipe-form-field textarea:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.recipe-form-field textarea {
+    resize: vertical;
+}
+
+.recipe-versions-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.recipe-versions-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.recipe-versions-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.recipe-version-fields {
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--color-surface-alt);
+}
+
+.recipe-version-fields legend {
+    padding: 0 6px;
+}
+
+.recipe-dialog-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.recipe-dialog-actions .styled-button {
+    margin: 0;
+}
+
+.recipe-save-error {
+    margin: 0;
+    padding: 0 28px 20px;
+    color: #ffb4ab;
+}
+
+.recipe-dialog .validation-message,
+.recipe-dialog [role="alert"] {
+    color: #ffb4ab;
+    font-size: .85rem;
+}
+
+@media (max-width: 600px) {
+    .recipe-dialog-fields {
+        max-height: 75vh;
+        padding: 20px;
+    }
+}
+

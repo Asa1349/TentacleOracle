@@ -1,0 +1,21 @@
+<MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);">
+    <DialogContent>
+        <article class="recipe-version-view" aria-labelledby="recipe-version-title">
+            <header>
+                <h2 id="recipe-version-title">@RecipeName — @Version.Name</h2>
+            </header>
+            <section>
+                <h3>Ingredients</h3>
+                <p class="recipe-text">@Version.Ingredients</p>
+            </section>
+            <section>
+                <h3>Instructions</h3>
+                <p class="recipe-text">@Version.Instructions</p>
+            </section>
+        </article>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+

@@ -1,0 +1,28 @@
+.recipe-version-view {
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 8px 20px 20px;
+    color: var(--color-text-secondary);
+}
+
+.recipe-version-view h2,
+.recipe-version-view h3 {
+    color: var(--color-accent);
+}
+
+.recipe-version-view h2 {
+    margin: 0 0 20px;
+    font-size: 1.2rem;
+}
+
+.recipe-version-view h3 {
+    margin: 16px 0 8px;
+    font-size: 1rem;
+}
+
+.recipe-text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+

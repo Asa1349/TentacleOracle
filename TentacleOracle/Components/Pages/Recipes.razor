@@ -1,5 +1,69 @@
 ﻿@page "/recipes"
 @inherits TentacleOracle.Components.Base.BasePageWithControlsComponent<TentacleOracle.Components.Controls.RecipesControls>
 
+<div class="recipes-page">
+	<h2>Recipes</h2>
 
-<h2>Recipes</h2>
+	<div class="table-container">
+		<table class="content">
+			<thead>
+			<tr>
+				<th>Recipe</th>
+				<th>Dish</th>
+				<th>Variants / Sources</th>
+			</tr>
+			</thead>
+			<tbody>
+			@if (_loadError != null)
+			{
+				<tr>
+					<td colspan="3"><p role="alert">@_loadError</p></td>
+				</tr>
+			}
+			else if (!_recipesLoaded)
+			{
+				<tr>
+					<td colspan="3">Loading recipes…</td>
+				</tr>
+			}
+			else if (_recipes.Count == 0)
+			{
+				<tr>
+					<td colspan="3">No recipes found.</td>
+				</tr>
+			}
+			else
+			{
+				@foreach (var recipe in _recipes)
+				{
+					var isSelected = recipe.Id == RecipeStateService.SelectedRecipe?.Id;
+					<tr @key="recipe.Id" class="@(isSelected ? "selected" : "")"
+					    @onclick="() => SelectRecipe(recipe)">
+						<td>@recipe.Name</td>
+						<td>@(recipe.Dish?.Name ?? "–")</td>
+						<td>
+							@if (recipe.Versions.Count == 0)
+							{
+								<span>–</span>
+							}
+							else
+							{
+								<div class="recipe-version-list">
+									@foreach (var version in recipe.Versions)
+									{
+										<button @key="version.Id" type="button" class="recipe-version-link"
+										        @onclick="() => OpenVersionAsync(recipe, version)"
+										        @onclick:stopPropagation="true">
+											@version.Name
+										</button>
+									}
+								</div>
+							}
+						</td>
+					</tr>
+				}
+			}
+			</tbody>
+		</table>
+	</div>
+</div>
