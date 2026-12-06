@@ -71,6 +71,7 @@
 
 .recipe-text {
     margin: 0;
+    line-height: 1.9;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }

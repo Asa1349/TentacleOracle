@@ -33,6 +33,10 @@
     gap: 12px;
 }
 
+.recipe-version-dialog .recipe-version-pictures {
+    margin-top: 42px;
+}
+
 .recipe-dialog .recipe-version-image-item {
     display: flex;
     min-width: 0;
