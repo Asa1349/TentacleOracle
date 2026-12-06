@@ -112,6 +112,6 @@
 .recipe-dialog .validation-message,
 .recipe-dialog .recipe-save-error,
 .settings-field .validation-message {
-    color: #ffb4ab;
+    color: var(--color-error);
 }
 

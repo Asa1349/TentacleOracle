@@ -135,12 +135,12 @@
 .recipe-save-error {
     margin: 0;
     padding: 0 28px 20px;
-    color: #ffb4ab;
+    color: var(--color-error);
 }
 
 .recipe-dialog .validation-message,
 .recipe-dialog [role="alert"] {
-    color: #ffb4ab;
+    color: var(--color-error);
     font-size: .85rem;
 }
 

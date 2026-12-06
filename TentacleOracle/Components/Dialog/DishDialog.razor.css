@@ -34,7 +34,7 @@
 }
 
 .form-field ::deep .invalid {
-    border-color: #ffb4ab;
+    border-color: var(--color-error);
 }
 
 .dialog-actions {
