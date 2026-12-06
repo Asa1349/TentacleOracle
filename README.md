@@ -40,10 +40,15 @@ and integration tests against an isolated SQLite database in memory.
 
 ## Recipe PDF storage
 
-Recipe PDFs are currently stored outside the application database in the local application-data folder
-(`%LOCALAPPDATA%/TentacleOracle/recipe-pdfs` on Windows). The storage location can be overridden with
-`Storage:RecipePdfPath` (or the `Storage__RecipePdfPath` environment variable). When containerizing this
-feature, configure that value to a mounted persistent Docker volume so PDFs survive container replacement.
+Recipe PDFs are stored outside the application database. Docker Compose already sets their container path to
+`/app/storage/recipe-pdfs` and bind-mounts it to the persistent host directory `TentacleOracle/storage`.
+No additional configuration is needed. 
+
+## Recipe picture storage
+
+Text recipe versions support multiple JPG, PNG, and WebP pictures (up to 10 pictures per version, 10 MB each).
+Images are stored outside the database in `TentacleOracle/storage/recipe-images`, using the same persistent
+Docker bind mount as PDFs.
 
 ---
 
