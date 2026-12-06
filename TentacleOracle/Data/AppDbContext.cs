@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     public DbSet<RecipeVersion> RecipeVersions { get; set; }
 
+    public DbSet<RecipeVersionImage> RecipeVersionImages { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -41,5 +43,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(version => version.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(version => version.LastEditedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
+
+        modelBuilder.Entity<RecipeVersionImage>()
+            .HasOne(image => image.RecipeVersion)
+            .WithMany(version => version.Images)
+            .HasForeignKey(image => image.RecipeVersionId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

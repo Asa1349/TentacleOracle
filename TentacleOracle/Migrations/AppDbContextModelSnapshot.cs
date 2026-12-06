@@ -150,6 +150,40 @@ namespace TentacleOracle.Migrations
                     b.ToTable("RecipeVersions");
                 });
 
+            modelBuilder.Entity("TentacleOracle.Models.RecipeVersionImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Extension")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RecipeVersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeVersionId");
+
+                    b.ToTable("RecipeVersionImages");
+                });
+
             modelBuilder.Entity("TentacleOracle.Models.Recipe", b =>
                 {
                     b.HasOne("TentacleOracle.Models.Dish", "Dish")
@@ -169,6 +203,22 @@ namespace TentacleOracle.Migrations
                         .IsRequired();
 
                     b.Navigation("Recipe");
+                });
+
+            modelBuilder.Entity("TentacleOracle.Models.RecipeVersionImage", b =>
+                {
+                    b.HasOne("TentacleOracle.Models.RecipeVersion", "RecipeVersion")
+                        .WithMany("Images")
+                        .HasForeignKey("RecipeVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RecipeVersion");
+                });
+
+            modelBuilder.Entity("TentacleOracle.Models.RecipeVersion", b =>
+                {
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("TentacleOracle.Models.Recipe", b =>
