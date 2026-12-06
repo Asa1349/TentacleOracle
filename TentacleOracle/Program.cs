@@ -5,6 +5,7 @@ using MudBlazor.Services;
 using TentacleOracle.BusinessLogic;
 using TentacleOracle.Components;
 using TentacleOracle.Data;
+using TentacleOracle.Enums;
 using TentacleOracle.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,6 +46,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddMudServices();
 builder.Services.AddScoped<IDishService, DishService>();
 builder.Services.AddScoped<IRecipeService, RecipeService>();
+builder.Services.AddSingleton<IRecipePdfStorage, LocalRecipePdfStorage>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IMealPlanGenerator, MealPlanGenerator>();
 builder.Services.AddTransient<MealPlanService>();
@@ -99,6 +101,19 @@ else
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
+
+app.MapGet("/recipe-pdfs/{storageKey}", async (string storageKey, IDbContextFactory<AppDbContext> contextFactory,
+    IRecipePdfStorage pdfStorage, CancellationToken cancellationToken) =>
+{
+    await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+    var version = await db.RecipeVersions.AsNoTracking()
+        .SingleOrDefaultAsync(item => item.PdfStorageKey == storageKey && item.Type == RecipeVersionType.Pdf,
+            cancellationToken);
+    var path = pdfStorage.GetPath(storageKey);
+    return version == null || path == null || !File.Exists(path)
+        ? Results.NotFound()
+        : Results.File(path, "application/pdf", enableRangeProcessing: true);
+});
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

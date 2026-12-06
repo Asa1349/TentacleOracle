@@ -60,6 +60,15 @@
 												@version.Name
 											</a>
 										}
+										else if (version.Type == RecipeVersionType.Pdf && version.PdfStorageKey != null)
+										{
+											<a @key="version.Id" class="recipe-version-link"
+											   href="@($"/recipe-pdfs/{version.PdfStorageKey}")"
+											   target="_blank" rel="noopener noreferrer"
+											   @onclick:stopPropagation="true">
+												@version.Name
+											</a>
+										}
 										else
 										{
 											<button @key="version.Id" type="button" class="recipe-version-link"

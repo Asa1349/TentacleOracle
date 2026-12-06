@@ -17,6 +17,12 @@ public class RecipeVersion
 
     [MaxLength(2048)] public string? Url { get; set; }
 
+    [MaxLength(64)] public string? PdfStorageKey { get; set; }
+
+    [MaxLength(255)] public string? PdfFileName { get; set; }
+
+    public long? PdfSizeBytes { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime LastEditedAt { get; set; }

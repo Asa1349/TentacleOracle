@@ -1,10 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Data;
+using TentacleOracle.Enums;
 using TentacleOracle.Models;
 
 namespace TentacleOracle.Services;
 
-public sealed class RecipeService(IDbContextFactory<AppDbContext> contextFactory) : IRecipeService
+public sealed class RecipeService(
+    IDbContextFactory<AppDbContext> contextFactory,
+    IRecipePdfStorage? pdfStorage = null,
+    ILogger<RecipeService>? logger = null) : IRecipeService
 {
     public async Task<List<Recipe>> GetRecipesAsync(CancellationToken cancellationToken = default)
     {
@@ -61,19 +65,45 @@ public sealed class RecipeService(IDbContextFactory<AppDbContext> contextFactory
             }
         }
 
+        var removedPdfKeys = existingVersions.Values
+            .Where(version => version.Type == RecipeVersionType.Pdf)
+            .Select(version => version.PdfStorageKey)
+            .ToList();
         db.RecipeVersions.RemoveRange(existingVersions.Values);
         existing.Versions = updatedVersions;
         await db.SaveChangesAsync(cancellationToken);
+        await DeletePdfFilesAsync(removedPdfKeys, cancellationToken);
     }
 
     public async Task DeleteRecipeAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        var recipe = await db.Recipes.FindAsync([id], cancellationToken);
+        var recipe = await db.Recipes.Include(item => item.Versions)
+            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
         if (recipe == null) return;
 
+        var pdfKeys = recipe.Versions
+            .Where(version => version.Type == RecipeVersionType.Pdf)
+            .Select(version => version.PdfStorageKey)
+            .ToList();
         db.Recipes.Remove(recipe);
         await db.SaveChangesAsync(cancellationToken);
+        await DeletePdfFilesAsync(pdfKeys, cancellationToken);
+    }
+
+    private async Task DeletePdfFilesAsync(IEnumerable<string?> storageKeys, CancellationToken cancellationToken)
+    {
+        foreach (var storageKey in storageKeys)
+        {
+            try
+            {
+                if (pdfStorage != null) await pdfStorage.DeleteAsync(storageKey, cancellationToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                logger?.LogWarning(exception, "Could not remove recipe PDF {StorageKey}.", storageKey);
+            }
+        }
     }
 
     private static RecipeVersion CreateVersion(RecipeVersion version) => CreateVersion(version, DateTime.UtcNow);
@@ -83,6 +113,9 @@ public sealed class RecipeService(IDbContextFactory<AppDbContext> contextFactory
         Name = version.Name.Trim(),
         Type = version.Type,
         Url = version.Url?.Trim(),
+        PdfStorageKey = version.PdfStorageKey,
+        PdfFileName = version.PdfFileName,
+        PdfSizeBytes = version.PdfSizeBytes,
         Ingredients = version.Ingredients.Trim(),
         Instructions = version.Instructions.Trim(),
         CreatedAt = createdAt,

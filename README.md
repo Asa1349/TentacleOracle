@@ -38,6 +38,13 @@ The heart of the application is a custom selection algorithm that goes beyond si
 The solution includes unit tests using NUnit and Moq, Razor component tests with bUnit,
 and integration tests against an isolated SQLite database in memory. 
 
+## Recipe PDF storage
+
+Recipe PDFs are currently stored outside the application database in the local application-data folder
+(`%LOCALAPPDATA%/TentacleOracle/recipe-pdfs` on Windows). The storage location can be overridden with
+`Storage:RecipePdfPath` (or the `Storage__RecipePdfPath` environment variable). When containerizing this
+feature, configure that value to a mounted persistent Docker volume so PDFs survive container replacement.
+
 ---
 
 ## Future Roadmap

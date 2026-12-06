@@ -1,8 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using TentacleOracle.Components.Base;
+using TentacleOracle.Constants;
 using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -13,6 +15,8 @@ public partial class RecipeDialog : LifetimeComponentBase
 {
     private const string DropdownChevron =
         "<path d=\"M6 9l6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
+
+    private readonly List<string> _pendingPdfKeys = [];
 
     private string? _dishLoadError;
     private List<Dish> _dishes = [];
@@ -25,6 +29,8 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     [Inject] private IRecipeService RecipeService { get; set; } = null!;
 
+    [Inject] private IRecipePdfStorage PdfStorage { get; set; } = null!;
+
     [Inject] private IDishService DishService { get; set; } = null!;
 
     [Inject] private RecipeStateService RecipeStateService { get; set; } = null!;
@@ -35,9 +41,19 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     private bool IsEditing => RecipeToEdit != null;
 
+    private static string GetTimestampLabel(RecipeVersionType type) => type switch
+    {
+        RecipeVersionType.Pdf => "Uploaded",
+        RecipeVersionType.Url => "Linked",
+        _ => "Created"
+    };
+
+    private static string FormatTimestamp(DateTime timestamp) =>
+        timestamp.ToLocalTime().ToString(GlobalConstants.DefaultDateFormat, CultureInfo.CurrentCulture);
+
     protected override async Task OnInitializedAsync()
     {
-        Reset();
+        await ResetAsync();
         try
         {
             _dishes = await DishService.GetDishesAsync(LifetimeToken);
@@ -54,9 +70,10 @@ public partial class RecipeDialog : LifetimeComponentBase
         }
     }
 
-    private void Reset()
+    private async Task ResetAsync()
     {
         if (IsDisposed || _saving) return;
+        await CleanupPendingPdfsAsync();
         _model = RecipeToEdit is { } recipe
             ? new RecipeInput
             {
@@ -67,7 +84,12 @@ public partial class RecipeDialog : LifetimeComponentBase
                     Id = version.Id,
                     Name = version.Name,
                     Type = version.Type,
+                    CreatedAt = version.CreatedAt,
+                    LastEditedAt = version.LastEditedAt,
                     Url = version.Url,
+                    PdfStorageKey = version.PdfStorageKey,
+                    PdfFileName = version.PdfFileName,
+                    PdfSizeBytes = version.PdfSizeBytes,
                     Ingredients = version.Ingredients,
                     Instructions = version.Instructions
                 }).ToList()
@@ -95,20 +117,82 @@ public partial class RecipeDialog : LifetimeComponentBase
         _editContext = new EditContext(_model);
     }
 
-    private void RemoveVersion(RecipeVersionInput version)
+    private async Task RemoveVersionAsync(RecipeVersionInput version)
     {
         if (IsDisposed || _saving || !_model.Versions.Remove(version)) return;
+        if (version.Id == 0 && version.PdfStorageKey is { } storageKey)
+        {
+            _pendingPdfKeys.Remove(storageKey);
+            await DeletePendingPdfAsync(storageKey);
+        }
+
         _editContext = new EditContext(_model);
     }
 
-    private void AddPicture(RecipeVersionInput version)
+    private async Task AddPdfAsync(InputFileChangeEventArgs args)
     {
         if (IsDisposed || _saving) return;
+        var file = args.File;
+        if (!string.Equals(Path.GetExtension(file.Name), ".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            _error = "Please select a PDF file.";
+            return;
+        }
+
+        if (file.Size == 0 || file.Size > LocalRecipePdfStorage.MaxFileSizeBytes)
+        {
+            _error = "PDF files must be between 1 byte and 20 MB.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            await using var upload = file.OpenReadStream(LocalRecipePdfStorage.MaxFileSizeBytes, LifetimeToken);
+            await using var buffer = new MemoryStream();
+            await upload.CopyToAsync(buffer, LifetimeToken);
+            var bytes = buffer.ToArray();
+            if (bytes.Length < 5 || !bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8))
+            {
+                _error = "The selected file does not appear to be a valid PDF.";
+                return;
+            }
+
+            buffer.Position = 0;
+            var storageKey = await PdfStorage.StoreAsync(buffer, LifetimeToken);
+            _pendingPdfKeys.Add(storageKey);
+            _model.Versions.Add(new RecipeVersionInput
+            {
+                Name = Path.GetFileNameWithoutExtension(file.Name.Replace('\\', '/')),
+                Type = RecipeVersionType.Pdf,
+                PdfStorageKey = storageKey,
+                PdfFileName = Path.GetFileName(file.Name.Replace('\\', '/')),
+                PdfSizeBytes = file.Size
+            });
+            _editContext = new EditContext(_model);
+        }
+        catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
+        {
+            // Expected when closing the dialog or leaving the page.
+        }
+        catch (Exception exception)
+        {
+            if (IsDisposed) return;
+            Logger.LogError(exception, "Could not upload recipe PDF {FileName}.", file.Name);
+            _error = "The PDF could not be uploaded. Please try again.";
+        }
+        finally
+        {
+            if (!IsDisposed) _saving = false;
+        }
     }
 
-    private void Cancel()
+    private async Task CancelAsync()
     {
-        if (!IsDisposed && !_saving) MudDialog.Cancel();
+        if (IsDisposed || _saving) return;
+        await CleanupPendingPdfsAsync();
+        if (!IsDisposed) MudDialog.Cancel();
     }
 
     private async Task SaveAsync()
@@ -124,6 +208,7 @@ public partial class RecipeDialog : LifetimeComponentBase
             else
                 await RecipeService.AddRecipeAsync(recipe, LifetimeToken);
 
+            _pendingPdfKeys.Clear();
             await RecipeStateService.NotifyRecipesChangedAsync();
             if (!IsDisposed) MudDialog.Close(DialogResult.Ok(recipe));
         }
@@ -155,10 +240,39 @@ public partial class RecipeDialog : LifetimeComponentBase
             Name = version.Name.Trim(),
             Type = version.Type,
             Url = string.IsNullOrWhiteSpace(version.Url) ? null : version.Url.Trim(),
+            PdfStorageKey = version.PdfStorageKey,
+            PdfFileName = version.PdfFileName,
+            PdfSizeBytes = version.PdfSizeBytes,
             Ingredients = version.Type == RecipeVersionType.Text ? version.Ingredients.Trim() : string.Empty,
             Instructions = version.Type == RecipeVersionType.Text ? version.Instructions.Trim() : string.Empty
         }).ToList()
     };
+
+    private async Task CleanupPendingPdfsAsync()
+    {
+        foreach (var storageKey in _pendingPdfKeys.ToArray())
+            await DeletePendingPdfAsync(storageKey);
+        _pendingPdfKeys.Clear();
+    }
+
+    private async Task DeletePendingPdfAsync(string storageKey)
+    {
+        try
+        {
+            await PdfStorage.DeleteAsync(storageKey);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "Could not clean up temporary recipe PDF {StorageKey}.", storageKey);
+        }
+    }
+
+    public override void Dispose()
+    {
+        if (IsDisposed) return;
+        _ = CleanupPendingPdfsAsync();
+        base.Dispose();
+    }
 
     private sealed class RecipeInput : IValidatableObject
     {
@@ -200,6 +314,12 @@ public partial class RecipeDialog : LifetimeComponentBase
                         yield return new ValidationResult($"Enter instructions for version {index + 1}.",
                             [nameof(Versions)]);
                 }
+                else if (version.Type == RecipeVersionType.Pdf)
+                {
+                    if (string.IsNullOrWhiteSpace(version.PdfStorageKey)
+                        || string.IsNullOrWhiteSpace(version.PdfFileName))
+                        yield return new ValidationResult($"Select a PDF for version {index + 1}.", [nameof(Versions)]);
+                }
                 else
                 {
                     yield return new ValidationResult($"Version {index + 1} has an unsupported type.",
@@ -214,7 +334,12 @@ public partial class RecipeDialog : LifetimeComponentBase
         public int Id { get; set; }
         public string Name { get; set; } = "Standard";
         public RecipeVersionType Type { get; set; }
+        public DateTime? CreatedAt { get; set; }
+        public DateTime? LastEditedAt { get; set; }
         public string? Url { get; set; }
+        public string? PdfStorageKey { get; set; }
+        public string? PdfFileName { get; set; }
+        public long? PdfSizeBytes { get; set; }
         public string Ingredients { get; set; } = string.Empty;
         public string Instructions { get; set; } = string.Empty;
     }

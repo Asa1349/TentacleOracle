@@ -8,7 +8,7 @@
             <header class="dialog-header">
                 <h2 id="recipe-dialog-title">@(IsEditing ? "Edit Recipe" : "Add Recipe")</h2>
                 <button type="button" class="styled-button styled-button--icon" aria-label="Close dialog"
-                        @onclick="Cancel" disabled="@_saving">X
+                        @onclick="CancelAsync" disabled="@_saving">X
                 </button>
             </header>
 
@@ -42,7 +42,7 @@
 
                         <section class="recipe-versions-editor" aria-labelledby="recipe-versions-title">
                             <div class="recipe-versions-heading">
-                                <h3 id="recipe-versions-title">Text versions</h3>
+                                <h3 id="recipe-versions-title">Recipe versions</h3>
                             </div>
                             <ValidationMessage For="@(() => _model.Versions)"/>
                             @for (var index = 0; index < _model.Versions.Count; index++)
@@ -63,6 +63,10 @@
                                                        maxlength="2048" type="url" placeholder="https://…"/>
                                         </div>
                                     }
+                                    else if (version.Type == RecipeVersionType.Pdf)
+                                    {
+                                        <p>PDF: @(version.PdfFileName ?? "No file selected")</p>
+                                    }
                                     else
                                     {
                                         <div class="form-field">
@@ -76,18 +80,23 @@
                                                            @bind-Value="version.Instructions" rows="7"/>
                                         </div>
                                     }
+                                    @if (version.CreatedAt is { } createdAt)
+                                    {
+                                        <p class="recipe-version-timestamp">
+                                            @GetTimestampLabel(version.Type): @FormatTimestamp(createdAt)
+                                        </p>
+                                    }
+                                    @if (version.Type == RecipeVersionType.Text && version.LastEditedAt is { } lastEditedAt)
+                                    {
+                                        <p class="recipe-version-timestamp">
+                                            Last edited: @FormatTimestamp(lastEditedAt)
+                                        </p>
+                                    }
                                     <div
-                                        class="recipe-version-actions @(version.Type == RecipeVersionType.Url ? "recipe-version-actions--remove-only" : "")"
+                                        class="recipe-version-actions @(version.Type != RecipeVersionType.Text ? "recipe-version-actions--remove-only" : "")"
                                         role="group" aria-label="Version actions">
-                                        @if (version.Type == RecipeVersionType.Text)
-                                        {
-                                            <button type="button" class="styled-button"
-                                                    @onclick="() => AddPicture(version)">
-                                                Add Picture
-                                            </button>
-                                        }
                                         <button type="button" class="styled-button"
-                                                @onclick="() => RemoveVersion(version)">
+                                                @onclick="() => RemoveVersionAsync(version)">
                                             Remove version
                                         </button>
                                     </div>
@@ -99,16 +108,18 @@
                     <div class="recipe-dialog-actions">
                         <div class="recipe-dialog-add-actions">
                             <button type="button" class="styled-button" @onclick="AddVersion">Add version</button>
-                            <button type="button" class="styled-button" disabled
-                                    title="PDF support is not available yet">Add PDF
-                            </button>
+                            <label class="styled-button" style="position:relative; overflow:hidden;">
+                                Add PDF
+                                <InputFile OnChange="AddPdfAsync" accept=".pdf,application/pdf" disabled="@_saving"
+                                           style="position:absolute; inset:0; opacity:0; width:100%; cursor:pointer;"/>
+                            </label>
                             <button type="button" class="styled-button" @onclick="AddUrl">Add URL</button>
                         </div>
                         <div class="recipe-dialog-save-actions">
                             <button type="submit" class="styled-button" disabled="@_saving">
                                 @(_saving ? "Saving…" : "Save")
                             </button>
-                            <button type="button" class="styled-button" @onclick="Reset" disabled="@_saving">
+                            <button type="button" class="styled-button" @onclick="ResetAsync" disabled="@_saving">
                                 Reset
                             </button>
                         </div>
