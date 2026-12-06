@@ -47,6 +47,7 @@ builder.Services.AddMudServices();
 builder.Services.AddScoped<IDishService, DishService>();
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 builder.Services.AddSingleton<IRecipePdfStorage, LocalRecipePdfStorage>();
+builder.Services.AddSingleton<IRecipeImageStorage, LocalRecipeImageStorage>();
 builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IMealPlanGenerator, MealPlanGenerator>();
 builder.Services.AddTransient<MealPlanService>();
@@ -113,6 +114,31 @@ app.MapGet("/recipe-pdfs/{storageKey}", async (string storageKey, IDbContextFact
     return version == null || path == null || !File.Exists(path)
         ? Results.NotFound()
         : Results.File(path, "application/pdf", enableRangeProcessing: true);
+});
+
+app.MapGet("/recipe-images/{storageKey}/{extension}", async (string storageKey, string extension,
+    IDbContextFactory<AppDbContext> contextFactory, IRecipeImageStorage imageStorage,
+    CancellationToken cancellationToken) =>
+{
+    await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+    var image = await db.RecipeVersionImages.AsNoTracking()
+        .Include(item => item.RecipeVersion)
+        .SingleOrDefaultAsync(item => item.StorageKey == storageKey && item.Extension == extension
+                                                                    && item.RecipeVersion.Type ==
+                                                                    RecipeVersionType.Text,
+            cancellationToken);
+    var path = imageStorage.GetPath(storageKey, extension);
+    var contentType = extension.ToLowerInvariant() switch
+    {
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".png" => "image/png",
+        ".webp" => "image/webp",
+        _ => null
+    };
+
+    return image == null || path == null || contentType == null || !File.Exists(path)
+        ? Results.NotFound()
+        : Results.File(path, contentType, enableRangeProcessing: true);
 });
 
 app.MapStaticAssets();
