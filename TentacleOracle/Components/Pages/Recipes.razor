@@ -1,90 +1,66 @@
 ﻿@page "/recipes"
 @using TentacleOracle.Enums
+@using TentacleOracle.Models
 @inherits TentacleOracle.Components.Base.BasePageWithControlsComponent<TentacleOracle.Components.Controls.RecipesControls>
 
 <div class="recipes-page">
 	<h2>Recipes</h2>
 
 	<div class="table-container">
-		<table class="content">
-			<thead>
-			<tr>
-				<th>Recipe</th>
-				<th>Linked Dish</th>
-				<th>Variants</th>
-			</tr>
-			</thead>
-			<tbody>
-			@if (_loadError != null)
-			{
-				<tr>
-					<td colspan="3"><p role="alert">@_loadError</p></td>
-				</tr>
-			}
-			else if (!_recipesLoaded)
-			{
-				<tr>
-					<td colspan="3">Loading recipes…</td>
-				</tr>
-			}
-			else if (_recipes.Count == 0)
-			{
-				<tr>
-					<td colspan="3">No recipes found.</td>
-				</tr>
-			}
-			else
-			{
-				@foreach (var recipe in _recipes)
-				{
-					var isSelected = recipe.Id == RecipeStateService.SelectedRecipe?.Id;
-					<tr @key="recipe.Id" class="@(isSelected ? "selected" : "")"
-					    @onclick="() => SelectRecipe(recipe)">
-						<td>@recipe.Name</td>
-						<td>@(recipe.Dish?.Name ?? "–")</td>
-						<td>
-							@if (recipe.Versions.Count == 0)
+		<SortableTable TItem="Recipe"
+		               Items="@(_recipesLoaded ? _recipes : null)"
+		               Columns="@RecipeColumns"
+		               HasError="@(_loadError is not null)"
+		               RowClassSelector="@GetRecipeRowClass"
+		               RowClicked="@SelectRecipe">
+			<ErrorContent>
+				<p role="alert">@_loadError</p>
+			</ErrorContent>
+			<LoadingContent>Loading recipes…</LoadingContent>
+			<EmptyContent>No recipes found.</EmptyContent>
+			<RowTemplate Context="recipe">
+				<td>@recipe.Name</td>
+				<td>@(recipe.Dish?.Name ?? "–")</td>
+				<td>
+					@if (recipe.Versions.Count == 0)
+					{
+						<span>–</span>
+					}
+					else
+					{
+						<div class="recipe-version-list">
+							@foreach (var version in recipe.Versions)
 							{
-								<span>–</span>
+								@if (version.Type == RecipeVersionType.Url && IsWebUrl(version.Url))
+								{
+									<a @key="version.Id" class="recipe-version-link" href="@version.Url"
+									   target="_blank" rel="noopener noreferrer"
+									   @onclick:stopPropagation="true">
+										@version.Name
+									</a>
+								}
+								else if (version.Type == RecipeVersionType.Pdf && version.PdfStorageKey != null)
+								{
+									<a @key="version.Id" class="recipe-version-link"
+									   href="@($"/recipe-pdfs/{version.PdfStorageKey}")"
+									   target="_blank" rel="noopener noreferrer"
+									   @onclick:stopPropagation="true">
+										@version.Name
+									</a>
+								}
+								else
+								{
+									<button @key="version.Id" type="button" class="recipe-version-link"
+									        @onclick="() => OpenVersionAsync(recipe, version)"
+									        @onclick:stopPropagation="true">
+										@version.Name
+									</button>
+								}
 							}
-							else
-							{
-								<div class="recipe-version-list">
-									@foreach (var version in recipe.Versions)
-									{
-										@if (version.Type == RecipeVersionType.Url && IsWebUrl(version.Url))
-										{
-											<a @key="version.Id" class="recipe-version-link" href="@version.Url"
-											   target="_blank" rel="noopener noreferrer"
-											   @onclick:stopPropagation="true">
-												@version.Name
-											</a>
-										}
-										else if (version.Type == RecipeVersionType.Pdf && version.PdfStorageKey != null)
-										{
-											<a @key="version.Id" class="recipe-version-link"
-											   href="@($"/recipe-pdfs/{version.PdfStorageKey}")"
-											   target="_blank" rel="noopener noreferrer"
-											   @onclick:stopPropagation="true">
-												@version.Name
-											</a>
-										}
-										else
-										{
-											<button @key="version.Id" type="button" class="recipe-version-link"
-											        @onclick="() => OpenVersionAsync(recipe, version)"
-											        @onclick:stopPropagation="true">
-												@version.Name
-											</button>
-										}
-									}
-								</div>
-							}
-						</td>
-					</tr>
-				}
-			}
-			</tbody>
-		</table>
+						</div>
+					}
+				</td>
+			</RowTemplate>
+		</SortableTable>
 	</div>
 </div>

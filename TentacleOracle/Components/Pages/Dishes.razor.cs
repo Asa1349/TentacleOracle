@@ -3,6 +3,7 @@ using MudBlazor;
 using TentacleOracle.BusinessLogic;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Components.Controls;
+using TentacleOracle.Components.Shared;
 using TentacleOracle.Enums;
 using TentacleOracle.Extensions;
 using TentacleOracle.Models;
@@ -12,6 +13,15 @@ namespace TentacleOracle.Components.Pages;
 
 public partial class Dishes : BasePageWithControlsComponent<DishesControls>
 {
+    private static readonly IReadOnlyList<SortableColumnDefinition<Dish>> DishColumns =
+    [
+        new() { HeaderText = "Name", SortKeySelector = dish => dish.Name },
+        new() { HeaderText = "Category", SortKeySelector = dish => dish.Category },
+        new() { HeaderText = "kcal/Serving", SortKeySelector = dish => dish.Kcal },
+        new() { HeaderText = "Effort", SortKeySelector = dish => dish.Effort },
+        new() { HeaderText = "Rating", SortKeySelector = dish => dish.GetAverageRating() }
+    ];
+
     private bool _dishesLoaded;
     private string? _loadError;
     private bool _mealPlanBusy;
@@ -38,6 +48,15 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
     private string? SelectedGeneratedDishElementId => _selectedMealPlanEntryId is { } id
         ? $"generated-dish-{id}"
         : null;
+
+    private string GetDishRowClass(Dish dish) =>
+        dish.Id == DishStateService.SelectedDish?.Id ? "selected" : string.Empty;
+
+    private Task SelectDish(Dish dish)
+    {
+        if (!IsDisposed) DishStateService.SelectedDish = dish;
+        return Task.CompletedTask;
+    }
 
     private async Task AddSelectedDishToMealPlan()
     {

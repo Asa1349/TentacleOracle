@@ -1,0 +1,46 @@
+@typeparam TItem
+
+<table class="content">
+    <thead>
+    <tr>
+        @for (var index = 0; index < Columns.Count; index++)
+        {
+            var columnIndex = index;
+            var column = Columns[index];
+            <th class="is-sortable" aria-sort="@GetSortDirection(columnIndex)"
+                @onclick="() => SortBy(columnIndex)">@column.HeaderText</th>
+        }
+    </tr>
+    </thead>
+    <tbody>
+    @if (HasError)
+    {
+        <tr>
+            <td colspan="@Columns.Count">@ErrorContent</td>
+        </tr>
+    }
+    else if (Items is null)
+    {
+        <tr>
+            <td colspan="@Columns.Count">@LoadingContent</td>
+        </tr>
+    }
+    else if (Items.Count == 0)
+    {
+        <tr>
+            <td colspan="@Columns.Count">@EmptyContent</td>
+        </tr>
+    }
+    else
+    {
+        @foreach (var item in GetSortedItems())
+        {
+            <tr class="@RowClassSelector(item)" @onclick="() => OnRowClickAsync(item)">
+                @RowTemplate(item)
+            </tr>
+        }
+    }
+    </tbody>
+</table>
+
+

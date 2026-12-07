@@ -3,6 +3,7 @@ using MudBlazor;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Components.Controls;
 using TentacleOracle.Components.Dialog;
+using TentacleOracle.Components.Shared;
 using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -11,6 +12,17 @@ namespace TentacleOracle.Components.Pages;
 
 public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
 {
+    private static readonly IReadOnlyList<SortableColumnDefinition<Recipe>> RecipeColumns =
+    [
+        new() { HeaderText = "Recipe", SortKeySelector = recipe => recipe.Name },
+        new() { HeaderText = "Linked Dish", SortKeySelector = recipe => recipe.Dish?.Name ?? string.Empty },
+        new()
+        {
+            HeaderText = "Variants",
+            SortKeySelector = recipe => string.Join(' ', recipe.Versions.Select(version => version.Name))
+        }
+    ];
+
     private string? _loadError;
     private List<Recipe> _recipes = [];
     private bool _recipesLoaded;
@@ -27,6 +39,9 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
     {
         if (!IsDisposed) RecipeStateService.SelectRecipe(recipe);
     }
+
+    private string GetRecipeRowClass(Recipe recipe) =>
+        recipe.Id == RecipeStateService.SelectedRecipe?.Id ? "selected" : string.Empty;
 
     private async Task OpenVersionAsync(Recipe recipe, RecipeVersion version)
     {

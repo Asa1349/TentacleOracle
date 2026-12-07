@@ -1,4 +1,6 @@
 ﻿@page "/dishes"
+@using TentacleOracle.BusinessLogic
+@using TentacleOracle.Models
 @inherits TentacleOracle.Components.Base.BasePageWithControlsComponent<TentacleOracle.Components.Controls.DishesControls>
 @attribute [StreamRendering]
 
@@ -6,31 +8,25 @@
     <h2>Dishes</h2>
 
     <div class="table-container">
-        <table class="content">
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Category</th>
-                <th>kcal/Serving</th>
-                <th>Effort</th>
-                <th>Rating</th>
-            </tr>
-            </thead>
-            <tbody>
-            @if (_loadError != null)
-            {
-                <tr>
-                    <td colspan="5">
-                        <p role="alert">@_loadError</p>
-                    </td>
-                </tr>
-            }
-            else
-            {
-                <DishesTableInteractive Dishes="@(_dishesLoaded ? MealPlan.Dishes : null)"/>
-            }
-            </tbody>
-        </table>
+        <SortableTable TItem="Dish"
+                       Items="@(_dishesLoaded ? MealPlan.Dishes : null)"
+                       Columns="@DishColumns"
+                       HasError="@(_loadError is not null)"
+                       RowClassSelector="@GetDishRowClass"
+                       RowClicked="@SelectDish">
+            <ErrorContent>
+                <p role="alert">@_loadError</p>
+            </ErrorContent>
+            <LoadingContent>Loading...</LoadingContent>
+            <EmptyContent>No entries were found!</EmptyContent>
+            <RowTemplate Context="dish">
+                <td>@dish.Name</td>
+                <td>@dish.Category</td>
+                <td>@dish.Kcal</td>
+                <td>@dish.Effort</td>
+                <td>@(dish.GetAverageRating()?.ToString() ?? "-")</td>
+            </RowTemplate>
+        </SortableTable>
     </div>
 
     <section class="dishes-bottom-section" aria-label="Generated meal list">

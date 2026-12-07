@@ -46,6 +46,11 @@ table.content thead th {
     padding: 6px 14px;
 }
 
+table.content thead th.is-sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
 
 table.content th:first-of-type {
     text-align: left;
