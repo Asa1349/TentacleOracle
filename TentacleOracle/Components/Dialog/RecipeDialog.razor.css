@@ -1,6 +1,15 @@
 .recipe-dialog {
     background: var(--color-background);
     color: var(--color-text-secondary);
+    --recipe-text-col-ingredients: .8fr;
+    --recipe-text-col-instructions: 1.2fr;
+    --recipe-text-column-gap: 16px;
+    --recipe-text-scroll-max-height: 180px;
+    --recipe-focus-inset-top: 0;
+    --recipe-focus-inset-right: 12px;
+    --recipe-focus-inset-bottom: 0;
+    --recipe-focus-inset-left: 0;
+    --recipe-focus-border-width: 2px;
 }
 
 .recipe-dialog-fields {
@@ -29,14 +38,14 @@
 
 .recipe-version-text-fields {
     display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, var(--recipe-text-col-ingredients)) minmax(0, var(--recipe-text-col-instructions));
+    gap: var(--recipe-text-column-gap);
 }
 
 .recipe-version-textareas {
     display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, var(--recipe-text-col-ingredients)) minmax(0, var(--recipe-text-col-instructions));
+    gap: var(--recipe-text-column-gap);
 }
 
 
@@ -46,7 +55,7 @@
 }
 
 .recipe-version-text-scroll {
-    max-height: 180px;
+    max-height: var(--recipe-text-scroll-max-height);
     overflow-y: auto;
     padding: 0;
     scrollbar-gutter: stable;
@@ -54,16 +63,16 @@
 
 .recipe-version-focus-overlay {
     position: absolute;
-    inset: 0 12px 0 0;
+    inset: var(--recipe-focus-inset-top) var(--recipe-focus-inset-right) var(--recipe-focus-inset-bottom) var(--recipe-focus-inset-left);
     display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, var(--recipe-text-col-ingredients)) minmax(0, var(--recipe-text-col-instructions));
+    gap: var(--recipe-text-column-gap);
     pointer-events: none;
     z-index: 1;
 }
 
 .focus-box {
-    border: 2px solid transparent;
+    border: var(--recipe-focus-border-width) solid transparent;
     border-radius: 2px;
 }
 
@@ -88,7 +97,7 @@
     border-color: transparent;
 }
 
-.recipe-version-textareas .form-field textarea:focus {
+.recipe-dialog.js-focus-overlay-enabled .recipe-version-textareas .form-field textarea:focus {
     outline: none !important;
     box-shadow: none !important;
     border-color: transparent !important;

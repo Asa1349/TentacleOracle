@@ -32,6 +32,11 @@ window.tentacleOracle.autoSizeRecipeVersionTextareas = function () {
     };
 
     textareas.forEach((textarea) => {
+        const dialogRoot = textarea.closest(".recipe-dialog");
+        if (dialogRoot) {
+            dialogRoot.classList.add("js-focus-overlay-enabled");
+        }
+
         const groupName = textarea.dataset.autosizeGroup;
         if (groupName) {
             groups.add(groupName);
