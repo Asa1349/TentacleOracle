@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using MudBlazor;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Constants;
@@ -45,6 +46,8 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     [Inject] private IDialogService DialogService { get; set; } = null!;
 
+    [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
+
     [Inject] private ILogger<RecipeDialog> Logger { get; set; } = null!;
 
     [Parameter] public Recipe? RecipeToEdit { get; set; }
@@ -77,6 +80,20 @@ public partial class RecipeDialog : LifetimeComponentBase
             if (IsDisposed) return;
             Logger.LogError(exception, "Could not load dishes for the recipe editor.");
             _dishLoadError = "Dishes could not be loaded. Save the recipe without a linked dish or reload the page.";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsDisposed) return;
+
+        try
+        {
+            await JsRuntime.InvokeVoidAsync("tentacleOracle.autoSizeRecipeVersionTextareas");
+        }
+        catch (JSDisconnectedException)
+        {
+            // Expected if the user navigates away while the invocation is in flight.
         }
     }
 
