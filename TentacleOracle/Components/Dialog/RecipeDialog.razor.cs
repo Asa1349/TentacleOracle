@@ -6,6 +6,7 @@ using MudBlazor;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Constants;
 using TentacleOracle.Enums;
+using TentacleOracle.Extensions;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 
@@ -39,6 +40,10 @@ public partial class RecipeDialog : LifetimeComponentBase
     [Inject] private IDishService DishService { get; set; } = null!;
 
     [Inject] private RecipeStateService RecipeStateService { get; set; } = null!;
+
+    [Inject] private DishStateService DishStateService { get; set; } = null!;
+
+    [Inject] private IDialogService DialogService { get; set; } = null!;
 
     [Inject] private ILogger<RecipeDialog> Logger { get; set; } = null!;
 
@@ -324,6 +329,8 @@ public partial class RecipeDialog : LifetimeComponentBase
                 return;
             }
 
+            if (!await ResolveDishCaloriesMismatchAsync(recipe)) return;
+
             if (IsEditing)
                 await RecipeService.UpdateRecipeAsync(recipe, LifetimeToken);
             else
@@ -380,6 +387,51 @@ public partial class RecipeDialog : LifetimeComponentBase
             Instructions = version.Type == RecipeVersionType.Text ? version.Instructions.Trim() : string.Empty
         }).ToList()
     };
+
+    private async Task<bool> ResolveDishCaloriesMismatchAsync(Recipe recipe)
+    {
+        if (recipe.DishId is not { } dishId) return true;
+
+        var linkedDish = _dishes.SingleOrDefault(dish => dish.Id == dishId);
+        if (linkedDish is null) return true;
+
+        var recipeCalories = GetPrimaryRecipeCalories(recipe);
+        if (recipeCalories is null || recipeCalories.Value == linkedDish.Kcal) return true;
+
+        var overwriteDishCalories = await DialogService.ShowMessageAsync(
+            MessageBoxType.Info,
+            $" Dish '{linkedDish.Name}' currently has {linkedDish.Kcal} kcal and recipe has {recipeCalories.Value} kcal." +
+            $"Do you want to overwrite dish kcal with recipe kcal? ",
+            MessageBoxButtons.YesNo,
+            LifetimeToken);
+
+        if (overwriteDishCalories is null) return false;
+
+        if (!overwriteDishCalories.Value)
+        {
+            return true;
+        }
+
+        var updatedDish = new Dish
+        {
+            Id = linkedDish.Id,
+            Name = linkedDish.Name,
+            Category = linkedDish.Category,
+            Kcal = recipeCalories.Value,
+            Effort = linkedDish.Effort,
+            RatingA = linkedDish.RatingA,
+            RatingR = linkedDish.RatingR
+        };
+        await DishService.UpdateDishAsync(updatedDish, LifetimeToken);
+        var dishIndex = _dishes.FindIndex(dish => dish.Id == updatedDish.Id);
+        if (dishIndex >= 0) _dishes[dishIndex] = updatedDish;
+        DishStateService.NotifyDishUpdated(updatedDish);
+        return true;
+    }
+
+    private static int? GetPrimaryRecipeCalories(Recipe recipe) => recipe.Versions
+        .FirstOrDefault(version => version.Type == RecipeVersionType.Text && version.CaloriesPerServing is not null)
+        ?.CaloriesPerServing;
 
     private async Task CleanupPendingPdfsAsync()
     {
