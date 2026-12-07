@@ -95,13 +95,19 @@
                                                 <label for="@($"recipe-instructions-{index}")">Instructions</label>
                                             </div>
                                         </div>
-                                        <div class="recipe-version-text-scroll">
-                                            <div class="recipe-version-textareas">
+                                        <div class="recipe-version-text-scroll-frame">
+                                            <div class="recipe-version-focus-overlay" aria-hidden="true">
+                                                <span class="focus-box focus-box--ingredients"></span>
+                                                <span class="focus-box focus-box--instructions"></span>
+                                            </div>
+                                            <div class="recipe-version-text-scroll">
+                                                <div class="recipe-version-textareas">
                                                 <div class="form-field">
                                                     <textarea id="@($"recipe-ingredients-{index}")"
                                                               @bind="version.Ingredients"
                                                               @bind:event="oninput"
                                                               rows="7"
+                                                              data-focus-column="ingredients"
                                                               data-autosize-group="@textareaAutoSizeGroup"></textarea>
                                                 </div>
                                                 <div class="form-field">
@@ -109,7 +115,9 @@
                                                               @bind="version.Instructions"
                                                               @bind:event="oninput"
                                                               rows="7"
+                                                              data-focus-column="instructions"
                                                               data-autosize-group="@textareaAutoSizeGroup"></textarea>
+                                                </div>
                                                 </div>
                                             </div>
                                         </div>

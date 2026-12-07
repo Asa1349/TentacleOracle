@@ -41,6 +41,33 @@ window.tentacleOracle.autoSizeRecipeVersionTextareas = function () {
             return;
         }
 
+        textarea.addEventListener("focus", () => {
+            const focusFrame = textarea.closest(".recipe-version-text-scroll-frame");
+            if (!focusFrame) {
+                return;
+            }
+
+            focusFrame.classList.remove("focus-ingredients", "focus-instructions");
+            if (textarea.dataset.focusColumn === "instructions") {
+                focusFrame.classList.add("focus-instructions");
+            } else {
+                focusFrame.classList.add("focus-ingredients");
+            }
+        });
+
+        textarea.addEventListener("blur", () => {
+            const focusFrame = textarea.closest(".recipe-version-text-scroll-frame");
+            if (!focusFrame) {
+                return;
+            }
+
+            requestAnimationFrame(() => {
+                if (!focusFrame.contains(document.activeElement)) {
+                    focusFrame.classList.remove("focus-ingredients", "focus-instructions");
+                }
+            });
+        });
+
         textarea.addEventListener("input", () => {
             resizeGroup(textarea.dataset.autosizeGroup);
         });
