@@ -2,14 +2,17 @@
     <DialogContent>
         <article class="recipe-version-dialog" aria-labelledby="recipe-version-title">
             <header class="dialog-header">
-                <h2>@(DishName ?? RecipeName)</h2>
+                <h2>Recipe</h2>
                 <button type="button" class="styled-button styled-button--icon" aria-label="Close dialog"
                         @onclick="Close">X
                 </button>
             </header>
             <div class="recipe-version-content">
                 <div class="recipe-version-heading">
-                    <h2 id="recipe-version-title">@Version.Name</h2>
+                    <div class="recipe-version-title-block">
+                        <h2 id="recipe-version-title">@(DishName ?? RecipeName)</h2>
+                        <span class="recipe-version-subtitle">@Version.Name</span>
+                    </div>
                     <div class="recipe-version-metadata">
                         @if (Version.Servings is not null)
                         {
@@ -23,8 +26,6 @@
                         {
                             <span>Preparation time: @Version.PreparationTimeMinutes min</span>
                         }
-                        <span>Created: @FormatDate(Version.CreatedAt)</span>
-                        <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
                     </div>
                 </div>
                 <div class="recipe-version-text-columns">
@@ -53,6 +54,11 @@
                         </div>
                     </section>
                 }
+                <div class="recipe-version-metadata recipe-version-metadata--timestamps"
+                     aria-label="Version timestamps">
+                    <span>Created: @FormatDate(Version.CreatedAt)</span>
+                    <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
+                </div>
             </div>
         </article>
     </DialogContent>

@@ -12,10 +12,17 @@
 
 .recipe-version-heading {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 20px;
     margin-bottom: 20px;
+}
+
+.recipe-version-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
 }
 
 .recipe-version-heading h2,
@@ -28,6 +35,12 @@
     flex-shrink: 0;
     font-size: 1.4rem;
     font-weight: 700;
+}
+
+.recipe-version-subtitle {
+    color: var(--color-text-secondary);
+    font-size: .9rem;
+    line-height: 1.2;
 }
 
 .recipe-version-metadata {
@@ -76,6 +89,12 @@
     overflow-wrap: anywhere;
 }
 
+.recipe-version-metadata--timestamps {
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-surface-alt);
+}
+
 @media (max-width: 600px) {
     .recipe-version-text-columns {
         grid-template-columns: minmax(0, 1fr);
@@ -94,6 +113,11 @@
     }
 
     .recipe-version-metadata {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .recipe-version-metadata--timestamps {
         align-items: flex-start;
         text-align: left;
     }
