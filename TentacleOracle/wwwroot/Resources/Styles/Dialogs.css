@@ -41,8 +41,12 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    align-items: stretch;
+}
+
+.recipe-dialog .recipe-version-image-preview {
+    position: relative;
+    width: 100%;
 }
 
 .recipe-dialog .recipe-version-image-item img,
@@ -54,12 +58,21 @@
     object-fit: cover;
 }
 
-.recipe-dialog .recipe-version-image-item > span {
+.recipe-dialog .recipe-version-image-preview > span {
+    display: block;
+    padding: 10px;
+    border: 1px solid var(--color-surface-alt);
     overflow-wrap: anywhere;
 }
 
-.recipe-dialog .recipe-version-image-item .styled-button {
+.recipe-dialog .recipe-version-image-delete {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 1;
     width: auto;
-    font-size: .75rem;
+    margin: 0;
+    padding: 8px;
+    line-height: 1;
 }
 

@@ -123,21 +123,26 @@
                                                 @foreach (var image in version.Images)
                                                 {
                                                     <div @key="image" class="recipe-version-image-item">
-                                                        @if (image.Id > 0)
-                                                        {
-                                                            <img
-                                                                src="@($"/recipe-images/{image.StorageKey}/{image.Extension}")"
-                                                                alt="@image.FileName"/>
-                                                        }
-                                                        else
-                                                        {
-                                                            <span>@image.FileName</span>
-                                                        }
-                                                        <button type="button" class="styled-button"
-                                                                aria-label="Remove picture @image.FileName"
-                                                                @onclick="() => RemoveImageAsync(version, image)">
-                                                            Remove picture
-                                                        </button>
+                                                        <div class="recipe-version-image-preview">
+                                                            @if (image.Id > 0)
+                                                            {
+                                                                <img
+                                                                    src="@($"/recipe-images/{image.StorageKey}/{image.Extension}")"
+                                                                    alt="@image.FileName"/>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@image.FileName</span>
+                                                            }
+                                                            <button type="button"
+                                                                    class="styled-button recipe-version-image-delete"
+                                                                    aria-label="@($"Remove picture {image.FileName}")"
+                                                                    disabled="@_saving"
+                                                                    @onclick="() => RemoveImageAsync(version, image)">
+                                                                <MudIcon Icon="@Icons.Material.Filled.Delete"
+                                                                         Size="Size.Small"/>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 }
                                             </div>
