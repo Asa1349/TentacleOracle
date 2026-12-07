@@ -44,6 +44,8 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     [Inject] private DishStateService DishStateService { get; set; } = null!;
 
+    [Inject] private IRecipeDishCaloriesSyncService RecipeDishCaloriesSyncService { get; set; } = null!;
+
     [Inject] private IDialogService DialogService { get; set; } = null!;
 
     [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
@@ -407,36 +409,34 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     private async Task<bool> ResolveDishCaloriesMismatchAsync(Recipe recipe)
     {
-        if (recipe.DishId is not { } dishId) return true;
-
-        var linkedDish = _dishes.SingleOrDefault(dish => dish.Id == dishId);
-        if (linkedDish is null) return true;
-
-        var recipeCalories = GetPrimaryRecipeCalories(recipe);
-        if (recipeCalories is null || recipeCalories.Value == linkedDish.Kcal) return true;
+        var conflict = await RecipeDishCaloriesSyncService.GetConflictAsync(recipe.DishId,
+            GetPrimaryRecipeCalories(recipe),
+            LifetimeToken);
+        if (conflict is null) return true;
 
         var overwriteDishCalories = await DialogService.ShowMessageAsync(
             MessageBoxType.Info,
-            $" Dish '{linkedDish.Name}' currently has {linkedDish.Kcal} kcal and recipe has {recipeCalories.Value} kcal." +
+            $" Dish '{conflict.DishName}' currently has {conflict.DishKcal} kcal and recipe has {conflict.RecipeKcal} kcal." +
             $"Do you want to overwrite dish kcal with recipe kcal? ",
             MessageBoxButtons.YesNo,
             LifetimeToken);
 
         if (overwriteDishCalories is null) return false;
 
-        if (!overwriteDishCalories.Value)
-        {
-            return true;
-        }
+        var dishWasUpdated = await RecipeDishCaloriesSyncService.ApplyDecisionAsync(conflict,
+            overwriteDishCalories.Value,
+            LifetimeToken);
+        if (!dishWasUpdated) return true;
 
-        await DishService.UpdateDishKcalAsync(linkedDish.Id, recipeCalories.Value, LifetimeToken);
+        var linkedDish = _dishes.SingleOrDefault(dish => dish.Id == conflict.DishId);
+        if (linkedDish is null) return true;
 
         var updatedDish = new Dish
         {
             Id = linkedDish.Id,
             Name = linkedDish.Name,
             Category = linkedDish.Category,
-            Kcal = recipeCalories.Value,
+            Kcal = conflict.RecipeKcal,
             Effort = linkedDish.Effort,
             RatingA = linkedDish.RatingA,
             RatingR = linkedDish.RatingR

@@ -47,6 +47,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddMudServices();
 builder.Services.AddScoped<IDishService, DishService>();
+builder.Services.AddScoped<IRecipeDishCaloriesSyncService, RecipeDishCaloriesSyncService>();
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 builder.Services.AddSingleton<IRecipePdfStorage, LocalRecipePdfStorage>();
 builder.Services.AddSingleton<IRecipeImageStorage, LocalRecipeImageStorage>();
