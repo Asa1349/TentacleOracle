@@ -28,6 +28,16 @@ public sealed class DishService(IDbContextFactory<AppDbContext> contextFactory) 
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task UpdateDishKcalAsync(int id, int kcal, CancellationToken cancellationToken = default)
+    {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var existing = await db.Dishes.FindAsync([id], cancellationToken)
+                       ?? throw new InvalidOperationException($"Dish {id} no longer exists.");
+        db.Entry(existing).Property(nameof(Dish.Kcal)).CurrentValue = kcal;
+        db.Entry(existing).Property(nameof(Dish.Kcal)).IsModified = true;
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task DeleteDishAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);

@@ -429,6 +429,8 @@ public partial class RecipeDialog : LifetimeComponentBase
             return true;
         }
 
+        await DishService.UpdateDishKcalAsync(linkedDish.Id, recipeCalories.Value, LifetimeToken);
+
         var updatedDish = new Dish
         {
             Id = linkedDish.Id,
@@ -439,7 +441,6 @@ public partial class RecipeDialog : LifetimeComponentBase
             RatingA = linkedDish.RatingA,
             RatingR = linkedDish.RatingR
         };
-        await DishService.UpdateDishAsync(updatedDish, LifetimeToken);
         var dishIndex = _dishes.FindIndex(dish => dish.Id == updatedDish.Id);
         if (dishIndex >= 0) _dishes[dishIndex] = updatedDish;
         DishStateService.NotifyDishUpdated(updatedDish);
