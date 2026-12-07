@@ -72,6 +72,52 @@ public sealed class DishServiceTests
     }
 
     [Test]
+    public async Task UpdateDishKcalAsync_UpdatesOnlyKcal()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        await using (var context = await database.ContextFactory.CreateDbContextAsync())
+        {
+            context.Dishes.Add(new Dish
+            {
+                Name = "Soup",
+                Category = "Main",
+                Kcal = 400,
+                Effort = 2,
+                RatingA = 1,
+                RatingR = 3
+            });
+            await context.SaveChangesAsync();
+        }
+
+        await using var verification = await database.ContextFactory.CreateDbContextAsync();
+        var existing = await verification.Dishes.SingleAsync();
+
+        var service = new DishService(database.ContextFactory);
+        await service.UpdateDishKcalAsync(existing.Id, 520);
+
+        await using var reloaded = await database.ContextFactory.CreateDbContextAsync();
+        var persisted = await reloaded.Dishes.SingleAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(persisted.Kcal, Is.EqualTo(520));
+            Assert.That(persisted.Name, Is.EqualTo("Soup"));
+            Assert.That(persisted.Category, Is.EqualTo("Main"));
+            Assert.That(persisted.Effort, Is.EqualTo(2));
+            Assert.That(persisted.RatingA, Is.EqualTo(1));
+            Assert.That(persisted.RatingR, Is.EqualTo(3));
+        }
+    }
+
+    [Test]
+    public async Task UpdateDishKcalAsync_MissingDish_Throws()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var service = new DishService(database.ContextFactory);
+
+        Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateDishKcalAsync(99, 500));
+    }
+
+    [Test]
     public async Task DeleteDishAsync_DeletesExistingDishAndIgnoresMissingDish()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
