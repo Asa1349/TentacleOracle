@@ -76,3 +76,71 @@
     line-height: 1;
 }
 
+.message-box .message-secondary-link {
+    display: inline-block;
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.message-box .dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 22px 22px;
+}
+
+.message-box:not(.message-box--kcal-source) .dialog-body {
+    min-height: 230px;
+}
+
+.message-box:not(.message-box--kcal-source) .message-secondary-link {
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+.message-box .message-text {
+    margin: 0;
+    text-align: center;
+}
+
+.message-box .dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: auto;
+}
+
+.message-box .dialog-actions .styled-button {
+    width: min(220px, calc(50% - 7px));
+    flex: 0 0 220px;
+    max-width: calc(50% - 7px);
+    margin: 0;
+}
+
+.message-box--kcal-source .message-text {
+    text-align: left;
+}
+
+.message-box--kcal-source .kcal-option {
+    margin: 0;
+}
+
+.message-box--kcal-source .dialog-actions {
+    margin-top: 6px;
+}
+
+.message-box .kcal-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+

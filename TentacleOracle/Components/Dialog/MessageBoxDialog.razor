@@ -14,15 +14,22 @@
             </header>
             <div class="dialog-body">
                 <p id="message-box-text" class="message-text">@Text</p>
+                @if (!string.IsNullOrWhiteSpace(SecondaryLinkText))
+                {
+                    <button type="button" class="message-secondary-link"
+                            @onclick="SecondaryAction">@SecondaryLinkText</button>
+                }
                 <div class="dialog-actions">
                     @if (Buttons == MessageBoxButtons.YesNo)
                     {
-                        <button type="button" class="styled-button" @onclick="Confirm">Yes</button>
+                        <button type="button" class="styled-button" disabled="@ConfirmDisabled" @onclick="Confirm">Yes
+                        </button>
                         <button type="button" class="styled-button" @onclick="Decline">No</button>
                     }
                     else
                     {
-                        <button type="button" class="styled-button" @onclick="Confirm">OK</button>
+                        <button type="button" class="styled-button" disabled="@ConfirmDisabled" @onclick="Confirm">OK
+                        </button>
                     }
                 </div>
             </div>

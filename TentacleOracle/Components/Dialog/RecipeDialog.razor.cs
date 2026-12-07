@@ -7,7 +7,6 @@ using MudBlazor;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Constants;
 using TentacleOracle.Enums;
-using TentacleOracle.Extensions;
 using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -410,47 +409,142 @@ public partial class RecipeDialog : LifetimeComponentBase
 
     private async Task<bool> ResolveDishCaloriesMismatchAsync(Recipe recipe)
     {
-        var conflict = await RecipeDishCaloriesSyncService.GetConflictAsync(recipe.DishId,
-            GetPrimaryRecipeCalories(recipe),
-            LifetimeToken);
-        if (conflict is null) return true;
+        if (recipe.DishId is not { } dishId) return true;
 
-        var overwriteDishCalories = await DialogService.ShowMessageAsync(
-            MessageBoxType.Info,
-            $" Dish '{conflict.DishName}' currently has {conflict.DishKcal} kcal and recipe has {conflict.RecipeKcal} kcal." +
-            $"Do you want to overwrite dish kcal with recipe kcal? ",
-            MessageBoxButtons.YesNo,
-            LifetimeToken);
-
-        if (overwriteDishCalories is null) return false;
-
-        var dishWasUpdated = await RecipeDishCaloriesSyncService.ApplyDecisionAsync(conflict,
-            overwriteDishCalories.Value,
-            LifetimeToken);
-        if (!dishWasUpdated) return true;
-
-        var linkedDish = _dishes.SingleOrDefault(dish => dish.Id == conflict.DishId);
+        var linkedDish = _dishes.SingleOrDefault(dish => dish.Id == dishId);
         if (linkedDish is null) return true;
 
-        var updatedDish = new Dish
+        var options = GetRecipeKcalOptions(recipe);
+        if (options.Count == 0) return true;
+
+        var selectedOption = options.Count == 1 ? options[0] : null;
+
+        while (!IsDisposed)
         {
-            Id = linkedDish.Id,
-            Name = linkedDish.Name,
-            Category = linkedDish.Category,
-            Kcal = conflict.RecipeKcal,
-            Effort = linkedDish.Effort,
-            RatingA = linkedDish.RatingA,
-            RatingR = linkedDish.RatingR
-        };
-        var dishIndex = _dishes.FindIndex(dish => dish.Id == updatedDish.Id);
-        if (dishIndex >= 0) _dishes[dishIndex] = updatedDish;
-        DishStateService.NotifyDishUpdated(updatedDish);
-        return true;
+            if (selectedOption is null)
+            {
+                var preSelectionAction = await ShowKcalDecisionAsync(linkedDish, null,
+                    canSelectSource: options.Count > 1,
+                    confirmDisabled: true);
+                switch (preSelectionAction)
+                {
+                    case KcalDecisionAction.Cancel:
+                        return false;
+                    case KcalDecisionAction.KeepSeparate:
+                        return true;
+                    case KcalDecisionAction.SelectFromVersion:
+                        selectedOption = await SelectKcalSourceAsync(options);
+                        continue;
+                    case KcalDecisionAction.OverwriteDish:
+                    default:
+                        continue;
+                }
+            }
+
+            var conflict = await RecipeDishCaloriesSyncService.GetConflictAsync(recipe.DishId, selectedOption.Kcal,
+                LifetimeToken);
+            if (conflict is null) return true;
+
+            var action = await ShowKcalDecisionAsync(linkedDish, selectedOption, canSelectSource: options.Count > 1,
+                confirmDisabled: false);
+
+            switch (action)
+            {
+                case KcalDecisionAction.Cancel:
+                    return false;
+                case KcalDecisionAction.KeepSeparate:
+                    return true;
+                case KcalDecisionAction.SelectFromVersion:
+                    selectedOption = await SelectKcalSourceAsync(options);
+                    continue;
+                case KcalDecisionAction.OverwriteDish:
+                    var dishWasUpdated = await RecipeDishCaloriesSyncService.ApplyDecisionAsync(conflict, true,
+                        LifetimeToken);
+                    if (!dishWasUpdated) return true;
+
+                    var updatedDish = new Dish
+                    {
+                        Id = linkedDish.Id,
+                        Name = linkedDish.Name,
+                        Category = linkedDish.Category,
+                        Kcal = conflict.RecipeKcal,
+                        Effort = linkedDish.Effort,
+                        RatingA = linkedDish.RatingA,
+                        RatingR = linkedDish.RatingR
+                    };
+                    var dishIndex = _dishes.FindIndex(dish => dish.Id == updatedDish.Id);
+                    if (dishIndex >= 0) _dishes[dishIndex] = updatedDish;
+                    DishStateService.NotifyDishUpdated(updatedDish);
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        return false;
     }
 
-    private static int? GetPrimaryRecipeCalories(Recipe recipe) => recipe.Versions
-        .FirstOrDefault(version => version.Type == RecipeVersionType.Text && version.CaloriesPerServing is not null)
-        ?.CaloriesPerServing;
+    private static List<RecipeKcalOption> GetRecipeKcalOptions(Recipe recipe) => recipe.Versions
+        .Where(version => version.Type == RecipeVersionType.Text && version.CaloriesPerServing is not null)
+        .Select(version => new RecipeKcalOption(version.Name.Trim(), version.CaloriesPerServing!.Value))
+        .GroupBy(option => new { option.VersionName, option.Kcal })
+        .Select(group => group.First())
+        .ToList();
+
+    private async Task<RecipeKcalOption?> SelectKcalSourceAsync(IReadOnlyList<RecipeKcalOption> options)
+    {
+        var parameters = new DialogParameters<RecipeKcalSourceDialog>
+        {
+            { dialog => dialog.Options, options }
+        };
+        var dialog = await DialogService.ShowAsync<RecipeKcalSourceDialog>("Select kcal from version", parameters,
+            new DialogOptions
+            {
+                NoHeader = true,
+                FullWidth = true,
+                MaxWidth = MaxWidth.Small,
+                BackdropClick = false,
+                CloseOnEscapeKey = true
+            });
+        var result = await dialog.Result.WaitAsync(LifetimeToken);
+        return result is { Canceled: false, Data: RecipeKcalOption option } ? option : null;
+    }
+
+    private async Task<KcalDecisionAction> ShowKcalDecisionAsync(Dish dish, RecipeKcalOption? selectedOption,
+        bool canSelectSource, bool confirmDisabled)
+    {
+        var selectedLabel = selectedOption is null
+            ? "No recipe kcal source selected yet."
+            : $"Selected recipe kcal source: '{selectedOption.VersionName}' with {selectedOption.Kcal} kcal.";
+
+        var parameters = new DialogParameters<MessageBoxDialog>
+        {
+            { dialog => dialog.Type, MessageBoxType.Info },
+            {
+                dialog => dialog.Text,
+                $"Dish '{dish.Name}' currently has {dish.Kcal} kcal. {selectedLabel} Do you want to overwrite dish kcal with recipe kcal?"
+            },
+            { dialog => dialog.Buttons, MessageBoxButtons.YesNo },
+            { dialog => dialog.ConfirmDisabled, confirmDisabled },
+            { dialog => dialog.SecondaryLinkText, canSelectSource ? "Select kcal from version" : null }
+        };
+        var dialog = await DialogService.ShowAsync<MessageBoxDialog>("Calories", parameters, new DialogOptions
+        {
+            NoHeader = true,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small,
+            BackdropClick = false,
+            CloseOnEscapeKey = true
+        });
+
+        var result = await dialog.Result.WaitAsync(LifetimeToken);
+        if (result is null || result.Canceled) return KcalDecisionAction.Cancel;
+        if (result.Data is bool overwrite)
+            return overwrite ? KcalDecisionAction.OverwriteDish : KcalDecisionAction.KeepSeparate;
+        if (result.Data is string action && action == MessageBoxDialog.SecondaryActionResult)
+            return KcalDecisionAction.SelectFromVersion;
+        return KcalDecisionAction.Cancel;
+    }
 
     private async Task CleanupPendingPdfsAsync()
     {
@@ -496,6 +590,14 @@ public partial class RecipeDialog : LifetimeComponentBase
         _ = CleanupPendingPdfsAsync();
         _ = CleanupPendingImagesAsync();
         base.Dispose();
+    }
+
+    private enum KcalDecisionAction
+    {
+        OverwriteDish,
+        KeepSeparate,
+        SelectFromVersion,
+        Cancel
     }
 
     private sealed class RecipeInput : IValidatableObject

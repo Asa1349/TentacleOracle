@@ -1,0 +1,39 @@
+@namespace TentacleOracle.Components.Dialog
+
+<MudDialog
+    Style="background: var(--color-background); color: var(--color-text-secondary); width: 560px; max-width: calc(100vw - 32px);"
+    ContentClass="pa-0" DefaultFocus="DefaultFocus.LastChild">
+    <DialogContent>
+        <div class="message-box message-box--kcal-source" aria-labelledby="kcal-source-title">
+            <header class="dialog-header">
+                <h2 id="kcal-source-title">Select kcal from version</h2>
+                <button type="button" class="styled-button styled-button--icon" aria-label="Close dialog"
+                        @onclick="Cancel">X
+                </button>
+            </header>
+            <div class="dialog-body">
+                @for (var index = 0; index < Options.Count; index++)
+                {
+                    var optionIndex = index;
+                    var option = Options[index];
+                    var optionId = $"kcal-option-{index}";
+                    <label class="kcal-option" for="@optionId">
+                        <input id="@optionId" type="radio" name="kcal-option" value="@optionIndex"
+                               checked="@(_selectedIndex == optionIndex)"
+                               @onchange="() => _selectedIndex = optionIndex"/>
+                        <span>@option.VersionName - @option.Kcal kcal</span>
+                    </label>
+                }
+                <div class="dialog-actions">
+                    <button type="button" class="styled-button" disabled="@(_selectedIndex is null)" @onclick="Confirm">
+                        OK
+                    </button>
+                    <button type="button" class="styled-button" @onclick="Cancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </DialogContent>
+</MudDialog>
+
+
+
