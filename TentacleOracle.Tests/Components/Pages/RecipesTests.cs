@@ -5,6 +5,7 @@ using Moq;
 using MudBlazor;
 using TentacleOracle.Components.Pages;
 using TentacleOracle.Enums;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 using TestContext = Bunit.TestContext;

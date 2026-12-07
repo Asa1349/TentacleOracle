@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Data;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 
 namespace TentacleOracle.Services;

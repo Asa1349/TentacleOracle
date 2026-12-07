@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Enums;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
-using TentacleOracle.Services;
 
 namespace TentacleOracle.Components.Dialog;
 

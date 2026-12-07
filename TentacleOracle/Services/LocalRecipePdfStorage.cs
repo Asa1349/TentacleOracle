@@ -1,3 +1,5 @@
+using TentacleOracle.Interfaces;
+
 namespace TentacleOracle.Services;
 
 public sealed class LocalRecipePdfStorage(IConfiguration configuration, IWebHostEnvironment environment)

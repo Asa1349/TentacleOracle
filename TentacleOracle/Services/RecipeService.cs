@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Data;
 using TentacleOracle.Enums;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 
 namespace TentacleOracle.Services;

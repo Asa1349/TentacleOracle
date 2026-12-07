@@ -1,4 +1,4 @@
-namespace TentacleOracle.Services;
+namespace TentacleOracle.Interfaces;
 
 public interface ISettingsService
 {

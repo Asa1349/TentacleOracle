@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using MudBlazor;
 using TentacleOracle.Components.Controls;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Services;
 using TentacleOracle.Tests.TestData;
 using TestContext = Bunit.TestContext;

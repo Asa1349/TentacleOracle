@@ -8,6 +8,7 @@ using TentacleOracle.Components.Base;
 using TentacleOracle.Constants;
 using TentacleOracle.Enums;
 using TentacleOracle.Extensions;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 

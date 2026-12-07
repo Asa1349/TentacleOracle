@@ -1,7 +1,7 @@
 using Moq;
 using TentacleOracle.BusinessLogic;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
-using TentacleOracle.Services;
 
 namespace TentacleOracle.Tests.TestData;
 

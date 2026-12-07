@@ -1,6 +1,6 @@
 ﻿using TentacleOracle.Models;
 
-namespace TentacleOracle.Services;
+namespace TentacleOracle.Interfaces;
 
 public interface IDishService
 {

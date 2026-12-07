@@ -4,6 +4,7 @@ using TentacleOracle.Components.Base;
 using TentacleOracle.Components.Dialog;
 using TentacleOracle.Enums;
 using TentacleOracle.Extensions;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 

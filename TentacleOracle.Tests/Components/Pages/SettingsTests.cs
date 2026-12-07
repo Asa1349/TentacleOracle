@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using TentacleOracle.Components.Pages;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 using TestContext = Bunit.TestContext;

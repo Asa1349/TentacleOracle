@@ -6,6 +6,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using TentacleOracle.BusinessLogic;
 using TentacleOracle.Components.Pages;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 using TentacleOracle.Tests.TestData;

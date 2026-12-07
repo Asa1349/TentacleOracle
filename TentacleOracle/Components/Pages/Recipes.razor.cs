@@ -5,6 +5,7 @@ using TentacleOracle.Components.Controls;
 using TentacleOracle.Components.Dialog;
 using TentacleOracle.Components.Shared;
 using TentacleOracle.Enums;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 

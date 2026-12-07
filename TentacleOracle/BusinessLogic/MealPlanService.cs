@@ -1,6 +1,6 @@
 using TentacleOracle.Enums;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
-using TentacleOracle.Services;
 
 namespace TentacleOracle.BusinessLogic;
 

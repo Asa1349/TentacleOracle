@@ -6,6 +6,7 @@ using TentacleOracle.BusinessLogic;
 using TentacleOracle.Components;
 using TentacleOracle.Data;
 using TentacleOracle.Enums;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Services;
 
 var builder = WebApplication.CreateBuilder(args);

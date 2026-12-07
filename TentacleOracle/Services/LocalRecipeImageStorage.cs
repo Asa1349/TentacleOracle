@@ -1,3 +1,5 @@
+using TentacleOracle.Interfaces;
+
 namespace TentacleOracle.Services;
 
 public sealed class LocalRecipeImageStorage(IConfiguration configuration, IWebHostEnvironment environment)
