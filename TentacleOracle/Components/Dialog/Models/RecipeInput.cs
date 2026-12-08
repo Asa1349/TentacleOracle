@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TentacleOracle.Constants;
 using TentacleOracle.Enums;
 
 namespace TentacleOracle.Components.Dialog.Models;
@@ -39,8 +40,16 @@ internal sealed class RecipeInput : IValidatableObject
                 if (string.IsNullOrWhiteSpace(version.Ingredients))
                     yield return new ValidationResult($"Enter ingredients for version {index + 1}.",
                         [nameof(Versions)]);
+                else if (version.Ingredients.Length > GlobalConstants.MaxRecipeIngredientsLength)
+                    yield return new ValidationResult(
+                        $"Ingredients for version {index + 1} must be at most {GlobalConstants.MaxRecipeIngredientsLength} characters.",
+                        [nameof(Versions)]);
                 if (string.IsNullOrWhiteSpace(version.Instructions))
                     yield return new ValidationResult($"Enter instructions for version {index + 1}.",
+                        [nameof(Versions)]);
+                else if (version.Instructions.Length > GlobalConstants.MaxRecipeInstructionsLength)
+                    yield return new ValidationResult(
+                        $"Instructions for version {index + 1} must be at most {GlobalConstants.MaxRecipeInstructionsLength} characters.",
                         [nameof(Versions)]);
                 if (version.Servings is <= 0)
                     yield return new ValidationResult(

@@ -109,10 +109,12 @@ namespace TentacleOracle.Migrations
 
                     b.Property<string>("Ingredients")
                         .IsRequired()
+                        .HasMaxLength(5000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Instructions")
                         .IsRequired()
+                        .HasMaxLength(10000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("LastEditedAt")

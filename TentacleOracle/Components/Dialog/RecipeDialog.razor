@@ -1,4 +1,5 @@
 @namespace TentacleOracle.Components.Dialog
+@using TentacleOracle.Constants
 @using TentacleOracle.Enums
 @inherits TentacleOracle.Components.Base.LifetimeComponentBase
 
@@ -109,6 +110,7 @@
                                                     <textarea id="@($"recipe-ingredients-{index}")"
                                                               @bind="version.Ingredients"
                                                               @bind:event="oninput"
+                                                              maxlength="@GlobalConstants.MaxRecipeIngredientsLength"
                                                               rows="7"
                                                               data-focus-column="ingredients"
                                                               data-autosize-group="@textareaAutoSizeGroup"></textarea>
@@ -117,6 +119,7 @@
                                                     <textarea id="@($"recipe-instructions-{index}")"
                                                               @bind="version.Instructions"
                                                               @bind:event="oninput"
+                                                              maxlength="@GlobalConstants.MaxRecipeInstructionsLength"
                                                               rows="7"
                                                               data-focus-column="instructions"
                                                               data-autosize-group="@textareaAutoSizeGroup"></textarea>

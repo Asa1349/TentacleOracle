@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using TentacleOracle.Constants;
 using TentacleOracle.Enums;
 
 namespace TentacleOracle.Models;
@@ -9,9 +10,11 @@ public class RecipeVersion
 
     [Required, MaxLength(100)] public string Name { get; set; } = string.Empty;
 
-    [Required] public string Ingredients { get; set; } = string.Empty;
+    [Required, MaxLength(GlobalConstants.MaxRecipeIngredientsLength)]
+    public string Ingredients { get; set; } = string.Empty;
 
-    [Required] public string Instructions { get; set; } = string.Empty;
+    [Required, MaxLength(GlobalConstants.MaxRecipeInstructionsLength)]
+    public string Instructions { get; set; } = string.Empty;
 
     public int? Servings { get; set; }
 
