@@ -1,4 +1,5 @@
 using TentacleOracle.BusinessLogic;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Tests.TestData;
 

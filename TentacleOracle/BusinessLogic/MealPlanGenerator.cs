@@ -1,3 +1,4 @@
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 
 namespace TentacleOracle.BusinessLogic;

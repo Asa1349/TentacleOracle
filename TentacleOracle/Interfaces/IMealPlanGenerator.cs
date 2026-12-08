@@ -1,6 +1,6 @@
 using TentacleOracle.Models;
 
-namespace TentacleOracle.BusinessLogic;
+namespace TentacleOracle.Interfaces;
 
 public interface IMealPlanGenerator
 {
