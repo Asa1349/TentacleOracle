@@ -24,12 +24,13 @@
                             <ValidationMessage For="@(() => _model.Name)"/>
                         </div>
                         <div class="form-field">
-                            <label for="dish-category">Category</label>
+                            <label id="dish-category-label">Category</label>
                             <MudAutocomplete T="string" InputId="dish-category"
+                                             aria-labelledby="dish-category-label"
                                              Class="dish-dropdown category-autocomplete"
                                              PopoverClass="dish-dropdown-popover"
-                                             OpenIcon="@DropdownChevron"
-                                             CloseIcon="@DropdownChevron"
+                                             OpenIcon="@Icons.Material.Filled.ExpandMore"
+                                             CloseIcon="@Icons.Material.Filled.ExpandMore"
                                              @bind-Value="_model.Category"
                                              For="@(() => _model.Category)"
                                              SearchFunc="SearchCategoriesAsync"
@@ -49,12 +50,14 @@
                             <ValidationMessage For="@(() => _model.Kcal)"/>
                         </div>
                         <div class="form-field">
-                            <label for="dish-effort">Effort</label>
+                            <label id="dish-effort-label">Effort</label>
                             <MudSelect T="DishEffort" InputId="dish-effort" @bind-Value="_model.Effort"
+                                       aria-labelledby="dish-effort-label"
                                        ToStringFunc="@(value => value.GetDisplayName())"
                                        For="@(() => _model.Effort)" Class="dish-dropdown"
                                        PopoverClass="dish-dropdown-popover" Underline="false" Margin="Margin.Dense"
-                                       OpenIcon="@DropdownChevron" CloseIcon="@DropdownChevron"
+                                       OpenIcon="@Icons.Material.Filled.ExpandMore"
+                                       CloseIcon="@Icons.Material.Filled.ExpandMore"
                                        Disabled="@_saving" Dense="true">
                                 @foreach (var value in Enum.GetValues<DishEffort>())
                                 {
@@ -66,12 +69,14 @@
                     </div>
                     <div class="ratings-column">
                         <div class="form-field">
-                            <label for="dish-rating-alex">Rating A</label>
+                            <label id="dish-rating-alex-label">Rating A</label>
                             <MudSelect T="DishRating" InputId="dish-rating-alex" @bind-Value="_model.RatingA"
+                                       aria-labelledby="dish-rating-alex-label"
                                        ToStringFunc="@(value => value.GetDisplayName())"
                                        For="@(() => _model.RatingA)" Class="dish-dropdown"
                                        PopoverClass="dish-dropdown-popover" Underline="false" Margin="Margin.Dense"
-                                       OpenIcon="@DropdownChevron" CloseIcon="@DropdownChevron"
+                                       OpenIcon="@Icons.Material.Filled.ExpandMore"
+                                       CloseIcon="@Icons.Material.Filled.ExpandMore"
                                        Disabled="@_saving" Dense="true">
                                 @foreach (var value in Enum.GetValues<DishRating>())
                                 {
@@ -81,12 +86,14 @@
                             <ValidationMessage For="@(() => _model.RatingA)"/>
                         </div>
                         <div class="form-field">
-                            <label for="dish-rating-rainer">Rating B</label>
+                            <label id="dish-rating-rainer-label">Rating B</label>
                             <MudSelect T="DishRating" InputId="dish-rating-rainer" @bind-Value="_model.RatingR"
+                                       aria-labelledby="dish-rating-rainer-label"
                                        ToStringFunc="@(value => value.GetDisplayName())"
                                        For="@(() => _model.RatingR)" Class="dish-dropdown"
                                        PopoverClass="dish-dropdown-popover" Underline="false" Margin="Margin.Dense"
-                                       OpenIcon="@DropdownChevron" CloseIcon="@DropdownChevron"
+                                       OpenIcon="@Icons.Material.Filled.ExpandMore"
+                                       CloseIcon="@Icons.Material.Filled.ExpandMore"
                                        Disabled="@_saving" Dense="true">
                                 @foreach (var value in Enum.GetValues<DishRating>())
                                 {

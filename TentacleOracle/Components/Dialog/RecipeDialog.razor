@@ -27,16 +27,18 @@
                             }
                         </div>
                         <div class="form-field">
-                            <label for="recipe-dish">Linked dish (optional)</label>
+                            <label id="recipe-dish-label">Linked dish (optional)</label>
                             <MudSelect T="int?" InputId="recipe-dish" @bind-Value="_model.DishId"
+                                       aria-labelledby="recipe-dish-label"
                                        Class="dish-dropdown" PopoverClass="dish-dropdown-popover"
                                        Underline="false" Margin="Margin.Dense" Dense="true"
-                                       OpenIcon="@DropdownChevron" CloseIcon="@DropdownChevron"
+                                       OpenIcon="@Icons.Material.Filled.ExpandMore"
+                                       CloseIcon="@Icons.Material.Filled.ExpandMore"
                                        Disabled="@_saving">
-                                <MudSelectItem T="int?" Value="@((int?)null)">None</MudSelectItem>
+                                <MudSelectItem T="int?" Value="@(null)">None</MudSelectItem>
                                 @foreach (var dish in _dishes)
                                 {
-                                    <MudSelectItem T="int?" Value="@((int?)dish.Id)">@dish.Name</MudSelectItem>
+                                    <MudSelectItem T="int?" Value="@(dish.Id)">@dish.Name</MudSelectItem>
                                 }
                             </MudSelect>
                             @if (_dishLoadError != null)
@@ -50,10 +52,11 @@
                                 <h3 id="recipe-versions-title">Recipe versions</h3>
                             </div>
                             <ValidationMessage For="@(() => _model.Versions)"/>
-                            @for (var index = 0; index < _model.Versions.Count; index++)
+                            @foreach (var versionEntry in _model.Versions.Select((item, idx) => new { Version = item, Index = idx }))
                             {
+                                var index = versionEntry.Index;
                                 var textareaAutoSizeGroup = $"recipe-version-{index}";
-                                var version = _model.Versions[index];
+                                var version = versionEntry.Version;
                                 <fieldset @key="version" class="recipe-version-fields">
                                     <legend>
                                         <span class="recipe-version-title">@version.Name</span>

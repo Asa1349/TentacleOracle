@@ -11,9 +11,6 @@ namespace TentacleOracle.Components.Dialog;
 
 public partial class DishDialog : LifetimeComponentBase
 {
-    private const string DropdownChevron =
-        "<path d=\"M6 9l6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
-
     private EditContext _editContext = null!;
     private string? _error;
     private DishInput _model = new();

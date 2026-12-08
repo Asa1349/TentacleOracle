@@ -10,7 +10,7 @@ internal sealed class RecipeInput : IValidatableObject
     public string Name { get; set; } = string.Empty;
 
     public int? DishId { get; set; }
-    public List<RecipeVersionInput> Versions { get; set; } = [];
+    public List<RecipeVersionInput> Versions { get; init; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

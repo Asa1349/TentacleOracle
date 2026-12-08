@@ -108,5 +108,6 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
         RecipeStateService.OnChange -= Refresh;
         RecipeStateService.RecipesChanged -= LoadRecipesAsync;
         base.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

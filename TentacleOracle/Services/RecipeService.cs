@@ -55,62 +55,15 @@ public sealed class RecipeService(
     public async Task UpdateRecipeAsync(Recipe recipe, CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
-        var existing = await db.Recipes
-                           .Include(item => item.Versions)
-                           .ThenInclude(version => version.Images)
-                           .SingleOrDefaultAsync(item => item.Id == recipe.Id, cancellationToken)
-                       ?? throw new InvalidOperationException($"Recipe {recipe.Id} no longer exists.");
+        var existing = await LoadRecipeForUpdateAsync(db, recipe.Id, cancellationToken);
 
         existing.Name = recipe.Name.Trim();
         existing.DishId = recipe.DishId;
-        var existingVersions = existing.Versions.ToDictionary(version => version.Id);
-        var updatedVersions = new List<RecipeVersion>();
-        var removedImageKeys = new List<string?>();
-        var editedAt = DateTime.UtcNow;
-        foreach (var version in recipe.Versions)
-        {
-            if (version.Id > 0 && existingVersions.Remove(version.Id, out var existingVersion))
-            {
-                existingVersion.Name = version.Name.Trim();
-                existingVersion.Type = version.Type;
-                existingVersion.Url = version.Url?.Trim();
-                existingVersion.Ingredients = version.Ingredients.Trim();
-                existingVersion.Instructions = version.Instructions.Trim();
-                existingVersion.Servings = version.Servings;
-                existingVersion.CaloriesPerServing = version.CaloriesPerServing;
-                existingVersion.PreparationTimeMinutes = version.PreparationTimeMinutes;
-                existingVersion.LastEditedAt = editedAt;
-                var existingImages = existingVersion.Images.ToDictionary(image => image.Id);
-                var updatedImages = new List<RecipeVersionImage>();
-                foreach (var image in version.Images)
-                {
-                    if (image.Id > 0 && existingImages.Remove(image.Id, out var existingImage))
-                        updatedImages.Add(existingImage);
-                    else
-                        updatedImages.Add(CreateImage(image));
-                }
+        var removedFiles = SynchronizeVersions(db, existing, recipe.Versions);
 
-                removedImageKeys.AddRange(existingImages.Values.Select(image => image.StorageKey));
-                existingVersion.Images = updatedImages;
-                updatedVersions.Add(existingVersion);
-            }
-            else
-            {
-                updatedVersions.Add(CreateVersion(version, editedAt));
-            }
-        }
-
-        var removedPdfKeys = existingVersions.Values
-            .Where(version => version.Type == RecipeVersionType.Pdf)
-            .Select(version => version.PdfStorageKey)
-            .ToList();
-        removedImageKeys.AddRange(existingVersions.Values.SelectMany(version =>
-            version.Images.Select(image => image.StorageKey)));
-        db.RecipeVersions.RemoveRange(existingVersions.Values);
-        existing.Versions = updatedVersions;
         await db.SaveChangesAsync(cancellationToken);
-        await DeletePdfFilesAsync(removedPdfKeys, cancellationToken);
-        await DeleteImageFilesAsync(removedImageKeys, cancellationToken);
+        await DeletePdfFilesAsync(removedFiles.PdfKeys, cancellationToken);
+        await DeleteImageFilesAsync(removedFiles.ImageKeys, cancellationToken);
     }
 
     public async Task DeleteRecipeAsync(int id, CancellationToken cancellationToken = default)
@@ -130,6 +83,80 @@ public sealed class RecipeService(
         await db.SaveChangesAsync(cancellationToken);
         await DeletePdfFilesAsync(pdfKeys, cancellationToken);
         await DeleteImageFilesAsync(imageKeys, cancellationToken);
+    }
+
+    private static async Task<Recipe> LoadRecipeForUpdateAsync(AppDbContext db, int recipeId,
+        CancellationToken cancellationToken) =>
+        await db.Recipes
+            .Include(item => item.Versions)
+            .ThenInclude(version => version.Images)
+            .SingleOrDefaultAsync(item => item.Id == recipeId, cancellationToken)
+        ?? throw new InvalidOperationException($"Recipe {recipeId} no longer exists.");
+
+    private static RemovedRecipeFiles SynchronizeVersions(AppDbContext db, Recipe existing,
+        ICollection<RecipeVersion> requestedVersions)
+    {
+        var existingVersions = existing.Versions.ToDictionary(version => version.Id);
+        var updatedVersions = new List<RecipeVersion>(requestedVersions.Count);
+        var removedImageKeys = new List<string?>();
+        var editedAt = DateTime.UtcNow;
+
+        foreach (var version in requestedVersions)
+        {
+            if (version.Id > 0 && existingVersions.Remove(version.Id, out var existingVersion))
+            {
+                UpdateExistingVersion(existingVersion, version, editedAt, removedImageKeys);
+                updatedVersions.Add(existingVersion);
+            }
+            else
+            {
+                updatedVersions.Add(CreateVersion(version, editedAt));
+            }
+        }
+
+        var removedPdfKeys = existingVersions.Values
+            .Where(version => version.Type == RecipeVersionType.Pdf)
+            .Select(version => version.PdfStorageKey)
+            .ToList();
+        removedImageKeys.AddRange(existingVersions.Values.SelectMany(version =>
+            version.Images.Select(image => image.StorageKey)));
+        db.RecipeVersions.RemoveRange(existingVersions.Values);
+        existing.Versions = updatedVersions;
+
+        return new RemovedRecipeFiles(removedPdfKeys, removedImageKeys);
+    }
+
+    private static void UpdateExistingVersion(RecipeVersion existing, RecipeVersion requested, DateTime editedAt,
+        List<string?> removedImageKeys)
+    {
+        existing.Name = requested.Name.Trim();
+        existing.Type = requested.Type;
+        existing.Url = requested.Url?.Trim();
+        existing.Ingredients = requested.Ingredients.Trim();
+        existing.Instructions = requested.Instructions.Trim();
+        existing.Servings = requested.Servings;
+        existing.CaloriesPerServing = requested.CaloriesPerServing;
+        existing.PreparationTimeMinutes = requested.PreparationTimeMinutes;
+        existing.LastEditedAt = editedAt;
+        existing.Images = SynchronizeImages(existing.Images, requested.Images, removedImageKeys);
+    }
+
+    private static List<RecipeVersionImage> SynchronizeImages(ICollection<RecipeVersionImage> existingImages,
+        IEnumerable<RecipeVersionImage> requestedImages, List<string?> removedImageKeys)
+    {
+        var remainingImages = existingImages.ToDictionary(image => image.Id);
+        var updatedImages = new List<RecipeVersionImage>();
+
+        foreach (var image in requestedImages)
+        {
+            if (image.Id > 0 && remainingImages.Remove(image.Id, out var existingImage))
+                updatedImages.Add(existingImage);
+            else
+                updatedImages.Add(CreateImage(image));
+        }
+
+        removedImageKeys.AddRange(remainingImages.Values.Select(image => image.StorageKey));
+        return updatedImages;
     }
 
     private async Task DeletePdfFilesAsync(IEnumerable<string?> storageKeys, CancellationToken cancellationToken)
@@ -191,4 +218,8 @@ public sealed class RecipeService(
     };
 
     private static string NormalizeRecipeName(string name) => name.Trim().Normalize(NormalizationForm.FormKC);
+
+    private sealed record RemovedRecipeFiles(
+        IReadOnlyCollection<string?> PdfKeys,
+        IReadOnlyCollection<string?> ImageKeys);
 }

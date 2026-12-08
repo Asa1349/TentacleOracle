@@ -15,9 +15,6 @@ namespace TentacleOracle.Components.Dialog;
 
 public partial class RecipeDialog : LifetimeComponentBase
 {
-    private const string DropdownChevron =
-        "<path d=\"M6 9l6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
-
     private readonly List<string> _pendingImageKeys = [];
 
     private readonly List<string> _pendingPdfKeys = [];
@@ -164,7 +161,7 @@ public partial class RecipeDialog : LifetimeComponentBase
     private async Task RemoveVersionAsync(RecipeVersionInput version)
     {
         if (IsDisposed || _saving || !_model.Versions.Remove(version)) return;
-        if (version.Id == 0 && version.PdfStorageKey is { } storageKey)
+        if (version is { Id: 0, PdfStorageKey: { } storageKey })
         {
             _pendingPdfKeys.Remove(storageKey);
             await DeletePendingPdfAsync(storageKey);
@@ -485,7 +482,7 @@ public partial class RecipeDialog : LifetimeComponentBase
     }
 
     private static List<RecipeKcalOption> GetRecipeKcalOptions(Recipe recipe) => recipe.Versions
-        .Where(version => version.Type == RecipeVersionType.Text && version.CaloriesPerServing is not null)
+        .Where(version => version is { Type: RecipeVersionType.Text, CaloriesPerServing: not null })
         .Select(version => new RecipeKcalOption(version.Name.Trim(), version.CaloriesPerServing!.Value))
         .GroupBy(option => new { option.VersionName, option.Kcal })
         .Select(group => group.First())
