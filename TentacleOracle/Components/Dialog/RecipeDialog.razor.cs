@@ -239,7 +239,7 @@ public partial class RecipeDialog : LifetimeComponentBase
                 });
             }
 
-            _editContext = new EditContext(_model);
+            // Keep the existing EditContext to avoid re-mounting the form and jumping scroll position.
         }
         catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
         {
@@ -262,7 +262,7 @@ public partial class RecipeDialog : LifetimeComponentBase
         if (IsDisposed || _saving || !version.Images.Remove(image)) return;
         if (image.Id == 0 && _pendingImageKeys.Remove(image.StorageKey))
             await DeletePendingImageAsync(image.StorageKey);
-        _editContext = new EditContext(_model);
+        // Keep the existing EditContext to preserve dialog scroll position.
     }
 
     private static bool IsValidImage(string extension, ReadOnlySpan<byte> bytes) => extension switch
