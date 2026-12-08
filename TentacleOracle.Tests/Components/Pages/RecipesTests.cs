@@ -68,7 +68,7 @@ public sealed class RecipesTests
             Id = 2,
             Type = RecipeVersionType.Url,
             Name = "Chefkoch",
-            Url = "https://example.com/recipe"
+            Url = "www.example.com/recipe"
         };
         var recipe = new Recipe
         {
@@ -93,7 +93,8 @@ public sealed class RecipesTests
         {
             Assert.That(cut.Find("tbody tr").TextContent, Does.Contain("Chocolate cake"));
             Assert.That(cut.Find("button.recipe-version-link").TextContent, Is.EqualTo("Family version"));
-            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("href"), Is.EqualTo(urlVersion.Url));
+            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("href"),
+                Is.EqualTo("https://www.example.com/recipe"));
             Assert.That(cut.Find("a.recipe-version-link").GetAttribute("target"), Is.EqualTo("_blank"));
             Assert.That(cut.Find("a.recipe-version-link").GetAttribute("rel"), Is.EqualTo("noopener noreferrer"));
             Assert.That(recipeState.SelectedRecipe, Is.SameAs(recipe));

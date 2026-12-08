@@ -1,5 +1,6 @@
 ﻿@page "/recipes"
 @using TentacleOracle.Enums
+@using TentacleOracle.Extensions
 @using TentacleOracle.Models
 @inherits TentacleOracle.Components.Base.BasePageWithControlsComponent<TentacleOracle.Components.Controls.RecipesControls>
 
@@ -31,9 +32,9 @@
 						<div class="recipe-version-list">
 							@foreach (var version in recipe.Versions)
 							{
-								@if (version.Type == RecipeVersionType.Url && IsWebUrl(version.Url))
+								@if (version.Type == RecipeVersionType.Url && WebUrlHelper.Normalize(version.Url) is { } webUrl)
 								{
-									<a @key="version.Id" class="recipe-version-link" href="@version.Url"
+									<a @key="version.Id" class="recipe-version-link" href="@webUrl"
 									   target="_blank" rel="noopener noreferrer"
 									   @onclick:stopPropagation="true">
 										@version.Name

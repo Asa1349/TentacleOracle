@@ -61,9 +61,6 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
         });
     }
 
-    private static bool IsWebUrl(string? value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri)
-        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
     private async Task LoadRecipesAsync()
     {

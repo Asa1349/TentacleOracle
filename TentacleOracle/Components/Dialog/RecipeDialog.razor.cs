@@ -7,6 +7,7 @@ using TentacleOracle.Components.Base;
 using TentacleOracle.Components.Dialog.Models;
 using TentacleOracle.Constants;
 using TentacleOracle.Enums;
+using TentacleOracle.Extensions;
 using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -384,7 +385,7 @@ public partial class RecipeDialog : LifetimeComponentBase
             Id = version.Id,
             Name = version.Name.Trim(),
             Type = version.Type,
-            Url = string.IsNullOrWhiteSpace(version.Url) ? null : version.Url.Trim(),
+            Url = version.Type == RecipeVersionType.Url ? WebUrlHelper.Normalize(version.Url) : null,
             PdfStorageKey = version.PdfStorageKey,
             PdfFileName = version.PdfFileName,
             PdfSizeBytes = version.PdfSizeBytes,

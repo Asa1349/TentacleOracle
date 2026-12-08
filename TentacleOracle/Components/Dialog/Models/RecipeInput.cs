@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using TentacleOracle.Constants;
 using TentacleOracle.Enums;
+using TentacleOracle.Extensions;
 
 namespace TentacleOracle.Components.Dialog.Models;
 
@@ -29,9 +30,8 @@ internal sealed class RecipeInput : IValidatableObject
 
             if (version.Type == RecipeVersionType.Url)
             {
-                if (version.Url?.Length > 2048
-                    || !Uri.TryCreate(version.Url, UriKind.Absolute, out var uri)
-                    || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                var normalizedUrl = WebUrlHelper.Normalize(version.Url);
+                if (normalizedUrl is null || normalizedUrl.Length > 2048)
                     yield return new ValidationResult($"Enter a valid http or https URL for version {index + 1}.",
                         [nameof(Versions)]);
             }
