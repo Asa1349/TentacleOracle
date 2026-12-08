@@ -83,3 +83,6 @@ window.tentacleOracle.autoSizeRecipeVersionTextareas = function () {
     groups.forEach((groupName) => resizeGroup(groupName));
 };
 
+window.tentacleOracle.printRecipeVersion = function () {
+    window.print();
+};
