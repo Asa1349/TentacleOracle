@@ -54,10 +54,16 @@
                         </div>
                     </section>
                 }
-                <div class="recipe-version-metadata recipe-version-metadata--timestamps"
-                     aria-label="Version timestamps">
-                    <span>Created: @FormatDate(Version.CreatedAt)</span>
-                    <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
+                <div class="recipe-version-footer">
+                    <div class="recipe-version-metadata recipe-version-metadata--timestamps"
+                         aria-label="Version timestamps">
+                        <span>Created: @FormatDate(Version.CreatedAt)</span>
+                        <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
+                    </div>
+                    <button type="button" class="styled-button" disabled
+                            title="PDF printing is not implemented yet.">
+                        Print to PDF
+                    </button>
                 </div>
             </div>
         </article>

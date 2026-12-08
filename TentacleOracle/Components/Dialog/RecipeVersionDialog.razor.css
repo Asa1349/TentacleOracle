@@ -89,10 +89,32 @@
     overflow-wrap: anywhere;
 }
 
-.recipe-version-metadata--timestamps {
+.recipe-version-footer {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
     margin-top: 20px;
     padding-top: 10px;
     border-top: 1px solid var(--color-surface-alt);
+}
+
+.recipe-version-metadata--timestamps {
+    flex: 1;
+    min-width: 0;
+    align-items: flex-start;
+    text-align: left;
+    gap: 4px;
+}
+
+.recipe-version-metadata--timestamps span {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.recipe-version-footer .styled-button {
+    width: min(235px, 100%);
+    margin: 0 0 0 auto;
+    flex: 0 0 auto;
 }
 
 @media (max-width: 600px) {
@@ -117,9 +139,13 @@
         text-align: left;
     }
 
-    .recipe-version-metadata--timestamps {
-        align-items: flex-start;
-        text-align: left;
+    .recipe-version-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .recipe-version-footer .styled-button {
+        align-self: flex-end;
+        margin-left: 0;
     }
 }
-
