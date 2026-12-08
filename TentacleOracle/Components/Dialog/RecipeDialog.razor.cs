@@ -64,6 +64,17 @@ public partial class RecipeDialog : LifetimeComponentBase
     private static string FormatTimestamp(DateTime timestamp) =>
         timestamp.ToLocalTime().ToString(GlobalConstants.DefaultDateFormat, CultureInfo.CurrentCulture);
 
+    private static bool HasReachedImageLimit(RecipeVersionInput version) =>
+        version.Images.Count >= LocalRecipeImageStorage.MaxImagesPerVersion;
+
+    private bool IsAddPictureDisabled(RecipeVersionInput version) =>
+        _saving || HasReachedImageLimit(version);
+
+    private static string? GetAddPictureDisabledReason(RecipeVersionInput version) =>
+        HasReachedImageLimit(version)
+            ? $"A version can have up to {LocalRecipeImageStorage.MaxImagesPerVersion} pictures."
+            : null;
+
     protected override async Task OnInitializedAsync()
     {
         await ResetAsync();

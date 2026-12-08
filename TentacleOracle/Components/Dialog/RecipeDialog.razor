@@ -180,12 +180,15 @@
                                     <div class="recipe-version-actions" role="group" aria-label="Version actions">
                                         @if (version.Type == RecipeVersionType.Text)
                                         {
-                                            <label class="styled-button recipe-version-picture"
-                                                   style="position:relative; overflow:hidden;">
+                                            <label
+                                                class="@($"styled-button recipe-version-picture{(IsAddPictureDisabled(version) ? " is-disabled" : string.Empty)}")"
+                                                style="position:relative; overflow:hidden;"
+                                                aria-disabled="@IsAddPictureDisabled(version)"
+                                                title="@GetAddPictureDisabledReason(version)">
                                                 Add picture
                                                 <InputFile OnChange="args => AddPicturesAsync(version, args)"
                                                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                                                           multiple disabled="@_saving"
+                                                           multiple disabled="@IsAddPictureDisabled(version)"
                                                            style="position:absolute; inset:0; opacity:0; width:100%; cursor:pointer;"/>
                                             </label>
                                         }
