@@ -35,7 +35,10 @@ public partial class RecipeVersionDialog
         _isPrinting = true;
         try
         {
-            await JsRuntime.InvokeVoidAsync("tentacleOracle.printRecipeVersion");
+            var printedAt =
+                DateTime.Now.ToString(GlobalConstants.PrintFooterDateTimeFormat, CultureInfo.CurrentCulture);
+            var recipeDisplayName = DishName ?? RecipeName;
+            await JsRuntime.InvokeVoidAsync("tentacleOracle.printRecipeVersion", printedAt, recipeDisplayName);
         }
         catch (JSDisconnectedException)
         {

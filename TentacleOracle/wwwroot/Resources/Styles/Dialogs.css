@@ -144,3 +144,96 @@
     margin-bottom: 8px;
 }
 
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    body.printing-recipe-version {
+        background: #fff !important;
+    }
+
+    body.printing-recipe-version > * {
+        display: none !important;
+    }
+
+    body.printing-recipe-version > .mud-dialog-container,
+    body.printing-recipe-version > .recipe-version-print-footer--detached {
+        display: block !important;
+    }
+
+    body.printing-recipe-version .mud-overlay {
+        display: none !important;
+    }
+
+    body.printing-recipe-version .mud-dialog-container {
+        position: static !important;
+        inset: auto !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: transparent !important;
+    }
+
+    body.printing-recipe-version .mud-dialog {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        display: block !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    body.printing-recipe-version .recipe-version-dialog,
+    body.printing-recipe-version .recipe-version-content {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    body.printing-recipe-version .recipe-version-content {
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    body.printing-recipe-version .recipe-version-dialog .dialog-header,
+    body.printing-recipe-version .recipe-version-dialog .recipe-version-footer {
+        display: none !important;
+    }
+
+    body.printing-recipe-version .recipe-version-print-footer--detached {
+        position: fixed;
+        left: 12mm;
+        right: 12mm;
+        bottom: 8mm;
+        z-index: 9999;
+        display: grid !important;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+        color: #000;
+        font-size: .75rem;
+        background: #fff;
+    }
+
+    body.printing-recipe-version .recipe-version-print-footer--detached .recipe-version-print-date {
+        justify-self: start;
+    }
+
+    body.printing-recipe-version .recipe-version-print-footer--detached .recipe-version-print-name {
+        justify-self: center;
+        font-weight: 600;
+    }
+
+    body.printing-recipe-version .recipe-version-print-footer--detached .recipe-version-print-page {
+        justify-self: end;
+    }
+
+    body.printing-recipe-version .recipe-version-print-footer--detached .recipe-version-print-page::before {
+        content: "Page " counter(page);
+    }
+}
