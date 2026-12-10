@@ -1,21 +1,17 @@
-/* A4 print layout. Keep the footer inside the reserved page margin. */
+@import url("./Colors.css");
+
+/* Keep the literal page margins in sync with the measurement layout below. */
 @page {
     size: A4 portrait;
-    margin: 14mm 14mm 16mm;
-
-    @bottom-right {
-        content: "Page " counter(page) "/" counter(pages);
-        color: #000;
-        font: 10pt Arial, sans-serif;
-    }
+    margin: 8mm 14mm;
 }
 
 html,
 body {
     margin: 0;
     padding: 0;
-    color: #000;
-    background: #fff;
+    color: var(--color-print-text);
+    background: var(--color-print-background);
     font-family: Arial, Helvetica, sans-serif;
     font-size: 11pt;
     -webkit-print-color-adjust: exact;
@@ -23,12 +19,43 @@ body {
 }
 
 .recipe-print-document {
-    display: block;
+    --recipe-print-paper-width: 210mm;
+    --recipe-print-inline-margin: 14mm;
+    /* Printable area with a 1 mm vertical allowance for print rounding. */
+    --recipe-print-sheet-height: 280mm;
+    width: calc(var(--recipe-print-paper-width) - 2 * var(--recipe-print-inline-margin));
+}
+
+.recipe-print-page {
+    position: relative;
+    box-sizing: border-box;
+    height: var(--recipe-print-sheet-height);
+    padding-bottom: 8mm;
+}
+
+.recipe-print-page + .recipe-print-page {
+    break-before: page;
+}
+
+.recipe-print-page-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.recipe-print-page-content > * {
+    flex: none;
+}
+
+.recipe-print-page-number {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 9pt;
 }
 
 .recipe-print-title {
     margin: 0 0 10mm;
-    color: #000;
     font-family: Georgia, "Times New Roman", serif;
     font-size: 31pt;
     font-weight: 400;
@@ -45,7 +72,7 @@ body {
     display: table;
     width: 100%;
     table-layout: fixed;
-    background-image: linear-gradient(#000, #000);
+    background-image: linear-gradient(var(--color-print-text), var(--color-print-text));
     background-repeat: no-repeat;
     background-position: left 14mm;
     background-size: 100% 1px;
@@ -53,8 +80,8 @@ body {
     page-break-inside: auto;
 }
 
-.recipe-print-columns::after {
-    content: none;
+.recipe-print-continuation {
+    background-image: none;
 }
 
 .recipe-print-column {
@@ -70,7 +97,7 @@ body {
 .recipe-print-column + .recipe-print-column {
     width: 60%;
     padding: 0 0 0 12mm;
-    border-left: 1.5px solid #000;
+    border-left: 1.5px solid var(--color-print-text);
 }
 
 .recipe-print-column h2 {
@@ -78,7 +105,6 @@ body {
     min-height: 14mm;
     margin: 0 0 3mm;
     padding-top: 3mm;
-    color: #000;
     font-size: 12pt;
     font-weight: 700;
     break-after: avoid-page;
@@ -87,7 +113,6 @@ body {
 
 .recipe-print-text {
     margin: 0;
-    color: #000;
     font-size: 11pt;
     line-height: 1.7;
     white-space: pre-wrap;
@@ -99,11 +124,9 @@ body {
     align-items: flex-end;
     justify-content: space-between;
     gap: 6mm;
-    margin-top: 3mm;
-    break-inside: avoid-page;
-    page-break-inside: avoid;
-    color: #000;
-    background: #fff;
+    margin-top: auto;
+    padding-top: 3mm;
+    background: var(--color-print-background);
 }
 
 .recipe-print-first-image {
@@ -111,7 +134,7 @@ body {
     width: auto;
     max-width: 35%;
     height: auto;
-    max-height: 25vh;
+    max-height: calc(var(--recipe-print-sheet-height) / 4);
     object-fit: contain;
     object-position: left bottom;
 }
@@ -127,18 +150,11 @@ body {
     text-align: right;
 }
 
-.recipe-print-pictures {
-    break-before: page;
-    page-break-before: always;
-    break-inside: avoid-page;
-    page-break-inside: avoid;
-}
 
 .recipe-print-pictures h2 {
     margin: 0 0 8mm;
     padding-bottom: 3mm;
-    border-bottom: 1px solid #000;
-    color: #000;
+    border-bottom: 1px solid var(--color-print-text);
     font-size: 15pt;
 }
 
