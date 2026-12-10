@@ -16,4 +16,5 @@ public class Dish
     public int? HealthRating { get; init; }
     public int[] Ratings { get; init; } = [];
     public DishNutritionTag[] NutritionTags { get; init; } = [];
+    public DietType[] DietType { get; init; } = [];
 }
