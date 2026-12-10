@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Models;
 using AppSettingsModel = TentacleOracle.Models.AppSettings;
 
@@ -8,7 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Dish> Dishes { get; set; }
 
-    public DbSet<AppSettings> AppSettings { get; set; }
+    public DbSet<AppSettingsModel> AppSettings { get; set; }
 
     public DbSet<Recipe> Recipes { get; set; }
 
@@ -19,11 +20,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<AppSettings>(entity =>
+        modelBuilder.Entity<Dish>()
+            .PrimitiveCollection(dish => dish.Ratings)
+            .HasDefaultValueSql("'[]'");
+
+        modelBuilder.Entity<AppSettingsModel>(entity =>
         {
+            var defaults = new AppSettingsModel();
             entity.Property(settings => settings.Id).ValueGeneratedNever();
             entity.Property(settings => settings.MealCount).HasDefaultValue(AppSettingsModel.DefaultMealCount);
-            entity.HasData(new AppSettingsModel { Id = 1 });
+            entity.Property(settings => settings.RatingFieldCount).HasDefaultValue(defaults.RatingFieldCount);
+            var defaultNamesJson = JsonSerializer.Serialize(defaults.RatingNames);
+            entity.PrimitiveCollection(settings => settings.RatingNames).HasDefaultValueSql($"'{defaultNamesJson}'");
+            entity.HasData(defaults);
         });
 
         modelBuilder.Entity<Recipe>()

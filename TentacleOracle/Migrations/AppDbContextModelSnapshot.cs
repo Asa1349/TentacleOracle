@@ -27,6 +27,17 @@ namespace TentacleOracle.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(7);
 
+                    b.Property<int>("RatingFieldCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(2);
+
+                    b.PrimitiveCollection<string>("RatingNames")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("'[\"Rating A\",\"Rating B\",\"Rating C\",\"Rating D\"]'");
+
                     b.HasKey("Id");
 
                     b.ToTable("AppSettings");
@@ -35,7 +46,9 @@ namespace TentacleOracle.Migrations
                         new
                         {
                             Id = 1,
-                            MealCount = 7
+                            MealCount = 7,
+                            RatingFieldCount = 2,
+                            RatingNames = "[\"Rating A\",\"Rating B\",\"Rating C\",\"Rating D\"]"
                         });
                 });
 
@@ -61,11 +74,11 @@ namespace TentacleOracle.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("RatingA")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("RatingR")
-                        .HasColumnType("INTEGER");
+                    b.PrimitiveCollection<string>("Ratings")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("'[]'");
 
                     b.HasKey("Id");
 

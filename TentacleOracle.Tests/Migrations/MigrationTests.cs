@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Data;
@@ -9,6 +10,80 @@ public sealed class MigrationTests
 {
     private const string RecipeMigration = "20261206102354_AddRecipes";
     private const string ImageMigration = "20261206160000_AddRecipeVersionImages";
+    private const string DishRatingsMigration = "20261210133730_StoreDishRatingsAsJson";
+
+    [Test]
+    public async Task RatingsMigration_StoresLegacyRatingsInASingleJsonColumnAndPreservesMealCount()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options;
+        await using var context = new AppDbContext(options);
+        await context.Database.MigrateAsync("20261208140717_LimitRecipeTextFields");
+        await context.Database.ExecuteSqlRawAsync("""
+                                                  INSERT INTO Dishes (Name, Category, Kcal, Effort, RatingA, RatingR)
+                                                  VALUES ('Pasta', '', 500, 1, 2, 4);
+                                                  UPDATE AppSettings SET MealCount = 12 WHERE Id = 1;
+                                                  """);
+
+        await context.Database.MigrateAsync();
+
+        var dish = await context.Dishes.SingleAsync();
+        var settings = await context.AppSettings.SingleAsync();
+        var storedRatings = await context.Database.SqlQueryRaw<string>("SELECT Ratings AS Value FROM Dishes")
+            .SingleAsync();
+        var ratingColumns = await context.Database.SqlQueryRaw<string>(
+            "SELECT name AS Value FROM pragma_table_info('Dishes') WHERE name LIKE 'Rating%'").ToListAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(dish.Ratings, Is.EqualTo([2, 4]));
+            Assert.That(storedRatings, Is.EqualTo("[2,4]"));
+            Assert.That(ratingColumns, Is.EqualTo(["Ratings"]));
+            Assert.That(settings.MealCount, Is.EqualTo(12));
+            Assert.That(settings.RatingFieldCount, Is.EqualTo(2));
+            Assert.That(settings.RatingNames, Is.EqualTo(["Rating A", "Rating B", "Rating C", "Rating D"]));
+        }
+    }
+
+    [Test]
+    public async Task RatingNamesMigration_PreservesCustomNamesAndVisibilityInBothDirections()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options;
+        await using var context = new AppDbContext(options);
+        await context.Database.MigrateAsync(DishRatingsMigration);
+        await context.Database.ExecuteSqlRawAsync("""
+                                                  UPDATE AppSettings SET MealCount = 12, RatingFieldCount = 2,
+                                                      RatingName1 = 'Mama', RatingName2 = 'Papa',
+                                                      RatingName3 = 'Kind "1"', RatingName4 = 'Kind 2'
+                                                  WHERE Id = 1;
+                                                  """);
+
+        await context.Database.MigrateAsync();
+
+        var expectedNames = new[] { "Mama", "Papa", "Kind \"1\"", "Kind 2" };
+        var settings = await context.AppSettings.AsNoTracking().SingleAsync();
+        var storedNames = await context.Database.SqlQueryRaw<string>("SELECT RatingNames AS Value FROM AppSettings")
+            .SingleAsync();
+        var nameColumns = await context.Database.SqlQueryRaw<string>(
+            "SELECT name AS Value FROM pragma_table_info('AppSettings') WHERE name LIKE 'RatingName%'").ToListAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(settings.RatingNames, Is.EqualTo(expectedNames));
+            Assert.That(JsonSerializer.Deserialize<string[]>(storedNames), Is.EqualTo(expectedNames));
+            Assert.That(nameColumns, Is.EqualTo(["RatingNames"]));
+            Assert.That(settings.RatingFieldCount, Is.EqualTo(2));
+            Assert.That(settings.MealCount, Is.EqualTo(12));
+        }
+
+        await context.Database.MigrateAsync(DishRatingsMigration);
+
+        var rolledBackNames = await context.Database.SqlQueryRaw<string>(
+                "SELECT json_array(RatingName1, RatingName2, RatingName3, RatingName4) AS Value FROM AppSettings")
+            .SingleAsync();
+        Assert.That(JsonSerializer.Deserialize<string[]>(rolledBackNames), Is.EqualTo(expectedNames));
+    }
 
     [Test]
     public async Task MigrateAsync_FromEmptyDatabase_AppliesEveryMigration()
