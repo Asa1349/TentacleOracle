@@ -6,6 +6,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using TentacleOracle.BusinessLogic;
 using TentacleOracle.Components.Pages;
+using TentacleOracle.Enums;
 using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -59,6 +60,18 @@ public sealed class DishesTests
             .Concat(Enumerable.Repeat(Icons.Material.Filled.StarBorder, 2));
 
         Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
+    }
+
+    [Test]
+    public void NutritionTags_RendersSelectedTagsAsBadges()
+    {
+        using var context = new TestContext();
+        var dish = DishFactory.Create(name: "Tagged dish",
+            nutritionTags: [DishNutritionTag.LowCarb, DishNutritionTag.HighProtein]);
+        var cut = RenderDishes(context, dish);
+
+        Assert.That(cut.FindAll("tbody .text-badge").Select(badge => badge.TextContent),
+            Is.EqualTo(new[] { "Low Carb", "High Protein" }));
     }
 
     private static IRenderedComponent<Dishes> RenderDishes(TestContext context, params Dish[] dishes) =>

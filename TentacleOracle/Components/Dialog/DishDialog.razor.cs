@@ -18,6 +18,8 @@ public partial class DishDialog : LifetimeComponentBase
         .ThenByDescending(rating => rating.GetStarRating())
         .ToArray();
 
+    private static readonly DishNutritionTag[] NutritionTagOptions = Enum.GetValues<DishNutritionTag>();
+
     private int[]? _activeRatingSlots;
 
     private EditContext _editContext = null!;
@@ -91,7 +93,10 @@ public partial class DishDialog : LifetimeComponentBase
                 Category = dish.Category,
                 Kcal = dish.Kcal,
                 Effort = (DishEffort)dish.Effort,
-                Ratings = dish.Ratings.Select(rating => (DishRating)rating).ToList()
+                Ratings = dish.Ratings.Select(rating => (DishRating)rating).ToList(),
+                NutritionTagsSelected = NutritionTagOptions
+                    .Select(tag => dish.NutritionTags.Contains(tag))
+                    .ToArray()
             }
             : new DishInput();
         EnsureVisibleRatingSlots();
@@ -135,7 +140,10 @@ public partial class DishDialog : LifetimeComponentBase
         Category = _model.Category.Trim(),
         Kcal = _model.Kcal,
         Effort = (int)_model.Effort,
-        Ratings = _model.Ratings.Select(rating => (int)rating).ToArray()
+        Ratings = _model.Ratings.Select(rating => (int)rating).ToArray(),
+        NutritionTags = NutritionTagOptions
+            .Where((_, index) => _model.NutritionTagsSelected[index])
+            .ToArray()
     };
 
     private async Task<bool> TrySaveDishAsync(Dish dish)
@@ -175,5 +183,7 @@ public partial class DishDialog : LifetimeComponentBase
         [EnumDataType(typeof(DishEffort))] public DishEffort Effort { get; set; }
 
         public List<DishRating> Ratings { get; init; } = [];
+
+        public bool[] NutritionTagsSelected { get; init; } = new bool[Enum.GetValues<DishNutritionTag>().Length];
     }
 }

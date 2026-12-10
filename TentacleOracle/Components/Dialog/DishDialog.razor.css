@@ -27,6 +27,19 @@
     gap: 8px;
 }
 
+.nutrition-tag-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.nutrition-tag-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
 
 .form-field ::deep .validation-message,
 .save-error {

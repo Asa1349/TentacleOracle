@@ -16,10 +16,27 @@
     margin: 0;
 }
 
+.dishes-page ::deep table.content {
+    table-layout: fixed;
+}
+
+.dishes-page ::deep table.content th:nth-child(3),
+.dishes-page ::deep table.content td:nth-child(3) {
+    width: 240px;
+}
+
 .dish-rating-stars {
     display: inline-flex;
     vertical-align: middle;
     color: var(--color-accent);
+}
+
+.dish-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px;
+    min-width: 0;
 }
 
 .dishes-bottom-section {

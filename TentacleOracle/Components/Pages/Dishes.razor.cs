@@ -28,6 +28,11 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
         [
             new SortableColumnDefinition<Dish> { HeaderText = "Name", SortKeySelector = dish => dish.Name },
             new SortableColumnDefinition<Dish> { HeaderText = "Category", SortKeySelector = dish => dish.Category },
+            new SortableColumnDefinition<Dish>
+            {
+                HeaderText = "Nutrition tags",
+                SortKeySelector = dish => string.Join(", ", dish.NutritionTags.Select(tag => tag.GetDisplayName()))
+            },
             new SortableColumnDefinition<Dish> { HeaderText = "kcal/Serving", SortKeySelector = dish => dish.Kcal },
             new SortableColumnDefinition<Dish> { HeaderText = "Effort", SortKeySelector = dish => dish.Effort },
             new SortableColumnDefinition<Dish>

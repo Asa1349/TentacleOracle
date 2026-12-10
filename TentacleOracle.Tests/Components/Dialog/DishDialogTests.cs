@@ -28,7 +28,12 @@ public sealed class DishDialogTests
             RatingNames = [.. ratingNames],
             RatingFieldEnabled = [true, true, true, true]
         });
-        var dish = new Dish { Name = "Soup", Ratings = [1, 2, 4, 5] };
+        var dish = new Dish
+        {
+            Name = "Soup",
+            Ratings = [1, 2, 4, 5],
+            NutritionTags = [DishNutritionTag.LowCarb, DishNutritionTag.HighProtein]
+        };
         await dishes.AddDishAsync(dish);
 
         using var context = new TestContext();
@@ -42,6 +47,7 @@ public sealed class DishDialogTests
 
         var initialDialog = await ShowDishAsync(dish);
         AssertVisibleRatings(ratingNames, 1, 2, 4, 5);
+        Assert.That(cut.FindAll(".nutrition-tag-options input:checked"), Has.Count.EqualTo(2));
         await cut.InvokeAsync(() => initialDialog.Close());
 
         var currentSettings = await settings.GetSettingsAsync();
@@ -50,6 +56,8 @@ public sealed class DishDialogTests
         await ShowDishAsync((await dishes.GetDishesAsync()).Single());
         AssertVisibleRatings(ratingNames[..2], 1, 2);
         cut.Find("#dish-name").Change("Tomato soup");
+        cut.Find("#dish-nutrition-tag-1").Change(false);
+        cut.Find("#dish-nutrition-tag-3").Change(true);
         var secondRating = cut.FindComponents<MudSelect<DishRating>>()[1];
         await cut.InvokeAsync(() => secondRating.Instance.ValueChanged.InvokeAsync((DishRating)3));
         cut.Find("form").Submit();
@@ -61,6 +69,8 @@ public sealed class DishDialogTests
         {
             Assert.That(savedDish.Name, Is.EqualTo("Tomato soup"));
             Assert.That(savedDish.Ratings, Is.EqualTo(new[] { 1, 3, 4, 5 }));
+            Assert.That(savedDish.NutritionTags,
+                Is.EqualTo(new[] { DishNutritionTag.HighProtein, DishNutritionTag.LowFat }));
             Assert.That(savedDish.GetAverageStarRating(currentSettings.RatingFieldEnabled), Is.EqualTo(4));
         }
 

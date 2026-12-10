@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TentacleOracle.Enums;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 using TentacleOracle.Tests.TestData;
@@ -28,16 +29,27 @@ public sealed class DishServiceTests
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         var service = new DishService(database.ContextFactory);
-        var dish = new Dish { Name = "Added", Ratings = [1, 2, 0, 4, 5] };
+        var dish = new Dish
+        {
+            Name = "Added",
+            Ratings = [1, 2, 0, 4, 5],
+            NutritionTags = [DishNutritionTag.LowCarb, DishNutritionTag.LowSugar]
+        };
 
         await service.AddDishAsync(dish);
 
         await using var context = await database.ContextFactory.CreateDbContextAsync();
         var persisted = await context.Dishes.SingleAsync();
+        var storedNutritionTags = await context.Database
+            .SqlQueryRaw<string>("SELECT NutritionTags AS Value FROM Dishes")
+            .SingleAsync();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(persisted.Name, Is.EqualTo("Added"));
             Assert.That(persisted.Ratings, Is.EqualTo([1, 2, 0, 4, 5]));
+            Assert.That(persisted.NutritionTags,
+                Is.EqualTo(new[] { DishNutritionTag.LowCarb, DishNutritionTag.LowSugar }));
+            Assert.That(storedNutritionTags, Is.EqualTo("[1,5]"));
         }
     }
 

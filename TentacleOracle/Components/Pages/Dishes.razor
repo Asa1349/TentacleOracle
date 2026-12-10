@@ -1,5 +1,6 @@
 ﻿@page "/dishes"
 @using TentacleOracle.BusinessLogic
+@using TentacleOracle.Extensions
 @using TentacleOracle.Models
 @inherits TentacleOracle.Components.Base.BasePageWithControlsComponent<TentacleOracle.Components.Controls.DishesControls>
 @attribute [StreamRendering]
@@ -22,6 +23,14 @@
             <RowTemplate Context="dish">
                 <td>@dish.Name</td>
                 <td>@dish.Category</td>
+                <td>
+                    <div class="dish-tag-list" aria-label="Nutrition tags">
+                        @foreach (var tag in dish.NutritionTags)
+                        {
+                            <span class="text-badge">@tag.GetDisplayName()</span>
+                        }
+                    </div>
+                </td>
                 <td>@dish.Kcal</td>
                 <td>@dish.Effort</td>
                 <td>
