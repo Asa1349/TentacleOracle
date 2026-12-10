@@ -40,7 +40,7 @@ public sealed class MigrationTests
             Assert.That(storedRatings, Is.EqualTo("[2,4]"));
             Assert.That(ratingColumns, Is.EqualTo(["Ratings"]));
             Assert.That(settings.MealCount, Is.EqualTo(12));
-            Assert.That(settings.RatingFieldCount, Is.EqualTo(2));
+            Assert.That(settings.RatingFieldEnabled, Is.EqualTo(new[] { true, true, false, false }));
             Assert.That(settings.RatingNames, Is.EqualTo(["Rating A", "Rating B", "Rating C", "Rating D"]));
         }
     }
@@ -54,7 +54,7 @@ public sealed class MigrationTests
         await using var context = new AppDbContext(options);
         await context.Database.MigrateAsync(DishRatingsMigration);
         await context.Database.ExecuteSqlRawAsync("""
-                                                  UPDATE AppSettings SET MealCount = 12, RatingFieldCount = 2,
+                                                  UPDATE AppSettings SET MealCount = 12, RatingFieldCount = 3,
                                                       RatingName1 = 'Mama', RatingName2 = 'Papa',
                                                       RatingName3 = 'Kind "1"', RatingName4 = 'Kind 2'
                                                   WHERE Id = 1;
@@ -73,7 +73,7 @@ public sealed class MigrationTests
             Assert.That(settings.RatingNames, Is.EqualTo(expectedNames));
             Assert.That(JsonSerializer.Deserialize<string[]>(storedNames), Is.EqualTo(expectedNames));
             Assert.That(nameColumns, Is.EqualTo(["RatingNames"]));
-            Assert.That(settings.RatingFieldCount, Is.EqualTo(2));
+            Assert.That(settings.RatingFieldEnabled, Is.EqualTo(new[] { true, true, true, false }));
             Assert.That(settings.MealCount, Is.EqualTo(12));
         }
 
@@ -82,7 +82,13 @@ public sealed class MigrationTests
         var rolledBackNames = await context.Database.SqlQueryRaw<string>(
                 "SELECT json_array(RatingName1, RatingName2, RatingName3, RatingName4) AS Value FROM AppSettings")
             .SingleAsync();
-        Assert.That(JsonSerializer.Deserialize<string[]>(rolledBackNames), Is.EqualTo(expectedNames));
+        var rolledBackFieldCount = await context.Database.SqlQueryRaw<int>(
+            "SELECT RatingFieldCount AS Value FROM AppSettings").SingleAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(JsonSerializer.Deserialize<string[]>(rolledBackNames), Is.EqualTo(expectedNames));
+            Assert.That(rolledBackFieldCount, Is.EqualTo(3));
+        }
     }
 
     [Test]

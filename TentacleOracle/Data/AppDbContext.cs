@@ -29,9 +29,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             var defaults = new AppSettingsModel();
             entity.Property(settings => settings.Id).ValueGeneratedNever();
             entity.Property(settings => settings.MealCount).HasDefaultValue(AppSettingsModel.DefaultMealCount);
-            entity.Property(settings => settings.RatingFieldCount).HasDefaultValue(defaults.RatingFieldCount);
             var defaultNamesJson = JsonSerializer.Serialize(defaults.RatingNames);
             entity.PrimitiveCollection(settings => settings.RatingNames).HasDefaultValueSql($"'{defaultNamesJson}'");
+            var defaultEnabledJson = JsonSerializer.Serialize(defaults.RatingFieldEnabled);
+            entity.PrimitiveCollection(settings => settings.RatingFieldEnabled)
+                .HasDefaultValueSql($"'{defaultEnabledJson}'");
             entity.HasData(defaults);
         });
 

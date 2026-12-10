@@ -18,10 +18,12 @@ public partial class DishDialog : LifetimeComponentBase
         .ThenByDescending(rating => rating.GetStarRating())
         .ToArray();
 
+    private int[]? _activeRatingSlots;
+
     private EditContext _editContext = null!;
     private string? _error;
     private DishInput _model = new();
-    private string[]? _ratingNames;
+    private string?[]? _ratingNames;
     private string? _ratingSettingsError;
     private bool _saving;
 
@@ -50,7 +52,12 @@ public partial class DishDialog : LifetimeComponentBase
         {
             var settings = await SettingsService.GetSettingsAsync(LifetimeToken);
             if (IsDisposed) return;
-            _ratingNames = settings.RatingNames.Take(settings.RatingFieldCount).ToArray();
+            _ratingNames = settings.RatingNames.ToArray();
+            _activeRatingSlots = settings.RatingFieldEnabled
+                .Select((enabled, index) => (enabled, index))
+                .Where(field => field.enabled)
+                .Select(field => field.index)
+                .ToArray();
             EnsureVisibleRatingSlots();
         }
         catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
@@ -94,7 +101,7 @@ public partial class DishDialog : LifetimeComponentBase
 
     private void EnsureVisibleRatingSlots()
     {
-        while (_model.Ratings.Count < (_ratingNames?.Length ?? 0))
+        while (_model.Ratings.Count < (_ratingNames?.Length ?? AppSettings.MaximumRatingFieldCount))
             _model.Ratings.Add(DishRating.None);
     }
 
@@ -105,7 +112,7 @@ public partial class DishDialog : LifetimeComponentBase
 
     private async Task SaveAsync()
     {
-        if (IsDisposed || _saving || _ratingNames is null) return;
+        if (IsDisposed || _saving || _ratingNames is null || _activeRatingSlots is null) return;
         _saving = true;
         _error = null;
 

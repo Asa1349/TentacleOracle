@@ -68,11 +68,11 @@
                         </div>
                     </div>
                     <div class="ratings-column">
-                        @if (_ratingNames is not null)
+                        @if (_ratingNames is not null && _activeRatingSlots is not null)
                         {
-                            @for (var index = 0; index < _ratingNames.Length; index++)
+                            @for (var index = 0; index < _activeRatingSlots.Length; index++)
                             {
-                                var slot = index;
+                                var slot = _activeRatingSlots[index];
                                 var inputId = $"dish-rating-{slot + 1}";
                                 var labelId = $"{inputId}-label";
                                 <div class="form-field" @key="slot">

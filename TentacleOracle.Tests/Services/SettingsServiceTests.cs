@@ -57,8 +57,8 @@ public sealed class SettingsServiceTests
         await service.SaveSettingsAsync(new AppSettings
         {
             MealCount = 14,
-            RatingFieldCount = 4,
-            RatingNames = [" Mama ", "Rating B", "Rating C", "Kind 2"]
+            RatingNames = [" Mama ", "Rating B", "Rating C", "Kind 2"],
+            RatingFieldEnabled = [true, false, true, true]
         });
 
         await using var verification = await database.ContextFactory.CreateDbContextAsync();
@@ -67,13 +67,13 @@ public sealed class SettingsServiceTests
         {
             Assert.That(settings.Id, Is.EqualTo(1));
             Assert.That(settings.MealCount, Is.EqualTo(14));
-            Assert.That(settings.RatingFieldCount, Is.EqualTo(4));
             Assert.That(settings.RatingNames, Is.EqualTo(["Mama", "Rating B", "Rating C", "Kind 2"]));
+            Assert.That(settings.RatingFieldEnabled, Is.EqualTo(new[] { true, false, true, true }));
         }
     }
 
     [TestCase(0)]
-    [TestCase(51)]
+    [TestCase(26)]
     public async Task SaveSettingsAsync_InvalidRatingName_ThrowsWithoutDatabaseWrite(int nameLength)
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
@@ -82,7 +82,7 @@ public sealed class SettingsServiceTests
         {
             RatingNames =
             {
-                [3] = new string('x', nameLength)
+                [0] = new string('x', nameLength)
             }
         };
 
@@ -92,11 +92,28 @@ public sealed class SettingsServiceTests
         Assert.That(saved.RatingNames, Is.EqualTo(new AppSettings().RatingNames));
     }
 
-    [TestCase(0, 2)]
-    [TestCase(29, 2)]
-    [TestCase(7, 0)]
-    [TestCase(7, 5)]
-    public async Task SaveSettingsAsync_OutOfRange_ThrowsWithoutDatabaseWrite(int mealCount, int ratingFieldCount)
+    [TestCase("")]
+    [TestCase("   ")]
+    [TestCase(null)]
+    public async Task SaveSettingsAsync_InactiveRatingMayHaveNoName(string? name)
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var service = new SettingsService(database.ContextFactory);
+        var input = new AppSettings
+        {
+            RatingNames = ["Rating A", "Rating B", name, null],
+            RatingFieldEnabled = [true, true, false, false]
+        };
+
+        await service.SaveSettingsAsync(input);
+
+        var saved = await service.GetSettingsAsync();
+        Assert.That(saved.RatingNames, Is.EqualTo(new[] { "Rating A", "Rating B", null, null }));
+    }
+
+    [TestCase(0)]
+    [TestCase(29)]
+    public async Task SaveSettingsAsync_OutOfRangeMealCount_ThrowsWithoutDatabaseWrite(int mealCount)
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         var service = new SettingsService(database.ContextFactory);
@@ -104,11 +121,25 @@ public sealed class SettingsServiceTests
         Assert.ThrowsAsync<ValidationException>(() => service.SaveSettingsAsync(new AppSettings
         {
             MealCount = mealCount,
-            RatingFieldCount = ratingFieldCount
         }));
 
         await using var verification = await database.ContextFactory.CreateDbContextAsync();
         var settings = await verification.AppSettings.SingleAsync(item => item.Id == 1);
         Assert.That(settings.MealCount, Is.EqualTo(AppSettings.DefaultMealCount));
+    }
+
+    [Test]
+    public async Task SaveSettingsAsync_NoRatingFieldEnabled_ThrowsWithoutDatabaseWrite()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var service = new SettingsService(database.ContextFactory);
+
+        Assert.ThrowsAsync<ValidationException>(() => service.SaveSettingsAsync(new AppSettings
+        {
+            RatingFieldEnabled = [false, false, false, false]
+        }));
+
+        var saved = await service.GetSettingsAsync();
+        Assert.That(saved.RatingFieldEnabled, Is.EqualTo(new[] { true, true, false, false }));
     }
 }

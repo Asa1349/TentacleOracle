@@ -19,6 +19,14 @@ public sealed class DishRatingCalculatorTests
         Assert.That(dish.GetAverageRating(), Is.EqualTo(expected));
     }
 
+    [TestCaseSource(typeof(DishRatingCases), nameof(DishRatingCases.EnabledFieldAverages))]
+    public void GetAverageRating_UsesEnabledRatingFieldSlots(int[] ratings, bool[] enabledFields, double expected)
+    {
+        var dish = DishFactory.Create(ratings: ratings);
+
+        Assert.That(dish.GetAverageRating(enabledFields), Is.EqualTo(expected));
+    }
+
     [Test]
     public void GetAverageRating_NullDish_Throws()
     {

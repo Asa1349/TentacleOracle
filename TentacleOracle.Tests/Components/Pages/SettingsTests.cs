@@ -49,6 +49,11 @@ public sealed class SettingsTests
             Assert.That(cut.Find("#meal-count").GetAttribute("value"), Is.EqualTo("12"));
             Assert.That(cut.Find("#meal-count").HasAttribute("disabled"), Is.False);
             Assert.That(cut.Markup, Does.Contain("Choose 1–28 meals."));
+            Assert.That(cut.FindAll("#rating-field-count"), Is.Empty);
+            Assert.That(cut.Find("#rating-name-1").GetAttribute("placeholder"), Is.EqualTo("Rating A"));
+            Assert.That(cut.Find("#rating-name-4").GetAttribute("placeholder"), Is.EqualTo("Rating D"));
+            Assert.That(cut.Find("#rating-enabled-1").HasAttribute("checked"), Is.True);
+            Assert.That(cut.Find("#rating-enabled-3").HasAttribute("checked"), Is.False);
         }
     }
 
@@ -57,14 +62,16 @@ public sealed class SettingsTests
     {
         var cut = _context.RenderComponent<Settings>();
         cut.Find("#meal-count").Change("14");
-        cut.Find("#rating-field-count").Change("4");
         cut.Find("#rating-name-1").Change("Rating Mama");
         cut.Find("#rating-name-4").Change("Kind 2");
+        cut.Find("#rating-enabled-3").Change(true);
+        cut.Find("#rating-enabled-4").Change(true);
 
         await cut.InvokeAsync(() => _settingsState.RequestSaveAsync());
 
         _settingsService.Verify<Task>(service => service.SaveSettingsAsync(It.Is<AppSettings>(settings =>
-                settings.MealCount == 14 && settings.RatingFieldCount == 4 &&
+                settings.MealCount == 14 &&
+                settings.RatingFieldEnabled.SequenceEqual(new[] { true, true, true, true }) &&
                 settings.RatingNames.SequenceEqual(new[] { "Rating Mama", "Rating B", "Rating C", "Kind 2" })),
             It.IsAny<CancellationToken>()), Times.Once);
         Assert.That(cut.Find("[role='status']").TextContent, Is.EqualTo("Settings saved."));
@@ -85,10 +92,10 @@ public sealed class SettingsTests
     }
 
     [Test]
-    public async Task SaveRequest_EmptyRatingName_DoesNotPersistAndShowsValidationMessage()
+    public async Task SaveRequest_EmptyActiveRatingName_DoesNotPersistAndShowsValidationMessage()
     {
         var cut = _context.RenderComponent<Settings>();
-        cut.Find("#rating-name-4").Change(string.Empty);
+        cut.Find("#rating-name-1").Change(string.Empty);
 
         await cut.InvokeAsync(() => _settingsState.RequestSaveAsync());
 
@@ -96,7 +103,36 @@ public sealed class SettingsTests
             service => service.SaveSettingsAsync(It.IsAny<AppSettings>(), It.IsAny<CancellationToken>()),
             Times.Never);
         Assert.That(cut.Markup,
-            Does.Contain($"Field 4 name must contain 1 to {AppSettings.RatingNameMaxLength} characters."));
+            Does.Contain($"Field 1 name must contain 1 to {AppSettings.RatingNameMaxLength} characters."));
+    }
+
+    [Test]
+    public async Task SaveRequest_EmptyInactiveRatingName_IsAllowed()
+    {
+        var cut = _context.RenderComponent<Settings>();
+        cut.Find("#rating-name-3").Change(string.Empty);
+
+        await cut.InvokeAsync(() => _settingsState.RequestSaveAsync());
+
+        _settingsService.Verify<Task>(service => service.SaveSettingsAsync(It.Is<AppSettings>(settings =>
+                settings.RatingNames[2] == string.Empty && !settings.RatingFieldEnabled[2]),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.That(cut.Find("[role='status']").TextContent, Is.EqualTo("Settings saved."));
+    }
+
+    [Test]
+    public async Task SaveRequest_DisablesEveryRatingField_DoesNotPersist()
+    {
+        var cut = _context.RenderComponent<Settings>();
+        for (var index = 1; index <= AppSettings.MaximumRatingFieldCount; index++)
+            cut.Find($"#rating-enabled-{index}").Change(false);
+
+        await cut.InvokeAsync(() => _settingsState.RequestSaveAsync());
+
+        _settingsService.Verify(
+            service => service.SaveSettingsAsync(It.IsAny<AppSettings>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        Assert.That(cut.Markup, Does.Contain("Enable at least one rating field."));
     }
 
     [Test]

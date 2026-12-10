@@ -25,8 +25,8 @@ public sealed class DishDialogTests
         var ratingNames = new[] { "Mama", "Papa", "Kind 1", "Kind 2" };
         await settings.SaveSettingsAsync(new AppSettings
         {
-            RatingFieldCount = 4,
-            RatingNames = [.. ratingNames]
+            RatingNames = [.. ratingNames],
+            RatingFieldEnabled = [true, true, true, true]
         });
         var dish = new Dish { Name = "Soup", Ratings = [1, 2, 4, 5] };
         await dishes.AddDishAsync(dish);
@@ -45,7 +45,7 @@ public sealed class DishDialogTests
         await cut.InvokeAsync(() => initialDialog.Close());
 
         var currentSettings = await settings.GetSettingsAsync();
-        currentSettings.RatingFieldCount = 2;
+        currentSettings.RatingFieldEnabled = [true, true, false, false];
         await settings.SaveSettingsAsync(currentSettings);
         await ShowDishAsync((await dishes.GetDishesAsync()).Single());
         AssertVisibleRatings(ratingNames[..2], 1, 2);
@@ -61,14 +61,14 @@ public sealed class DishDialogTests
         {
             Assert.That(savedDish.Name, Is.EqualTo("Tomato soup"));
             Assert.That(savedDish.Ratings, Is.EqualTo(new[] { 1, 3, 4, 5 }));
-            Assert.That(savedDish.GetAverageStarRating(currentSettings.RatingFieldCount), Is.EqualTo(4));
+            Assert.That(savedDish.GetAverageStarRating(currentSettings.RatingFieldEnabled), Is.EqualTo(4));
         }
 
-        currentSettings.RatingFieldCount = 4;
+        currentSettings.RatingFieldEnabled = [true, true, true, true];
         await settings.SaveSettingsAsync(currentSettings);
         await ShowDishAsync(savedDish);
         AssertVisibleRatings(ratingNames, 1, 3, 4, 5);
-        Assert.That(savedDish.GetAverageStarRating((await settings.GetSettingsAsync()).RatingFieldCount),
+        Assert.That(savedDish.GetAverageStarRating((await settings.GetSettingsAsync()).RatingFieldEnabled),
             Is.EqualTo(2.75));
 
         Task<IDialogReference> ShowDishAsync(Dish dishToEdit) => cut.InvokeAsync(() =>

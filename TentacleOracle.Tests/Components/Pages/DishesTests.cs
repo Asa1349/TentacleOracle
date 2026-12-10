@@ -49,7 +49,23 @@ public sealed class DishesTests
             Assert.That(cut.Find("tbody [aria-label='Not rated']").TextContent, Is.EqualTo("-"));
     }
 
-    private static IRenderedComponent<Dishes> RenderDishes(TestContext context, params Dish[] dishes)
+    [Test]
+    public void Rating_AveragesOnlyIndividuallyEnabledFields()
+    {
+        using var context = new TestContext();
+        var dish = DishFactory.Create(ratings: [5, 1, 1, 5]);
+        var cut = RenderDishes(context, [true, false, true, false], dish);
+        var expectedIcons = Enumerable.Repeat(Icons.Material.Filled.Star, 3)
+            .Concat(Enumerable.Repeat(Icons.Material.Filled.StarBorder, 2));
+
+        Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
+    }
+
+    private static IRenderedComponent<Dishes> RenderDishes(TestContext context, params Dish[] dishes) =>
+        RenderDishes(context, [true, true, false, false], dishes);
+
+    private static IRenderedComponent<Dishes> RenderDishes(TestContext context, bool[] enabledFields,
+        params Dish[] dishes)
     {
         var dishService = new Mock<IDishService>(MockBehavior.Strict);
         var settingsService = new Mock<ISettingsService>(MockBehavior.Strict);
@@ -59,7 +75,10 @@ public sealed class DishesTests
         settingsService.Setup(service => service.GetMealCountAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(AppSettings.DefaultMealCount);
         settingsService.Setup(service => service.GetSettingsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AppSettings());
+            .ReturnsAsync(() => new AppSettings
+            {
+                RatingFieldEnabled = [.. enabledFields]
+            });
         generator.Setup(service => service.Generate(It.IsAny<IReadOnlyList<Dish>>(), It.IsAny<int>()))
             .Returns((IReadOnlyList<Dish> availableDishes, int count) => availableDishes.Take(count).ToArray());
 

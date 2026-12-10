@@ -6,7 +6,7 @@
 
 <EditForm @key="_editContext" EditContext="_editContext" OnValidSubmit="SaveValidSettingsAsync" FormName="Settings">
 	<DataAnnotationsValidator/>
-	<div class="settings-field">
+	<div class="settings-field meal-count-setting">
 		<label for="meal-count">Number of meals to generate</label>
 		<InputNumber id="meal-count" @bind-Value="_model.MealCount"
 		             min="@AppSettings.MinimumMealCount" max="@AppSettings.MaximumMealCount" step="1"
@@ -17,29 +17,29 @@
 	</div>
 	<fieldset class="settings-field rating-settings" disabled="@(_busy || !_settingsLoaded)">
 		<legend>Dish ratings</legend>
-		<label for="rating-field-count">Number of rating fields</label>
-		<InputSelect id="rating-field-count" @bind-Value="_model.RatingFieldCount" aria-describedby="rating-field-help">
-			@for (var count = AppSettings.MinimumRatingFieldCount; count <= AppSettings.MaximumRatingFieldCount; count++)
-			{
-				<option value="@count">@count</option>
-			}
-		</InputSelect>
-		<p id="rating-field-help">Only the first selected number of fields appear in Add/Edit Dish. Hidden fields keep
-			their names and ratings.</p>
-		<ValidationMessage For="@(() => _model.RatingFieldCount)"/>
 		<div class="rating-field-names">
 			@for (var index = 0; index < AppSettings.MaximumRatingFieldCount; index++)
 			{
 				var slot = index;
-				var inputId = $"rating-name-{slot + 1}";
-				<div>
-					<label for="@inputId">Field @(slot + 1) name</label>
-					<InputText id="@inputId" @bind-Value="_model.RatingNames[slot]"
-					           maxlength="@AppSettings.RatingNameMaxLength"/>
+				var nameId = $"rating-name-{slot + 1}";
+				var enabledId = $"rating-enabled-{slot + 1}";
+				var placeholder = $"Rating {(char)('A' + slot)}";
+				var enabledLabel = $"Enable rating field {slot + 1}";
+				var nameLabel = $"Rating field {slot + 1} name";
+				<div class="rating-field">
+					<label class="rating-field-toggle" for="@enabledId">
+						<InputCheckbox id="@enabledId" @bind-Value="_model.RatingFieldEnabled[slot]"
+						               aria-label="@enabledLabel"/>
+					</label>
+					<InputText id="@nameId" @bind-Value="_model.RatingNames[slot]"
+					           maxlength="@AppSettings.RatingNameMaxLength"
+					           placeholder="@placeholder"
+					           aria-label="@nameLabel"/>
 				</div>
 			}
 		</div>
 		<ValidationMessage For="@(() => _model.RatingNames)"/>
+		<ValidationMessage For="@(() => _model.RatingFieldEnabled)"/>
 	</fieldset>
 	@if (_saved)
 	{

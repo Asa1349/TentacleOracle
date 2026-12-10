@@ -33,4 +33,11 @@ public static class DishRatingCases
         new(2, 3, 3, 1, 1),
         new(5, 5, 1, 0, 4)
     ];
+
+    public static IEnumerable<TestCaseData> EnabledFieldAverages =>
+    [
+        new(new[] { 5, 1, 1, 5 }, new[] { true, false, true, false }, 3d),
+        new(new[] { 5, 1, 1, 5 }, new[] { false, true, false, true }, 3d),
+        new(new[] { 5, 1, 1, 5 }, new[] { true, false, false, false }, 5d)
+    ];
 }

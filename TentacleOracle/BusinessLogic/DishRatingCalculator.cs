@@ -13,16 +13,18 @@ public static class DishRatingCalculator
     public static double? GetStarRating(this DishRating rating) =>
         ToStars(rating == DishRating.None ? null : (int)rating);
 
-    public static double? GetAverageStarRating(this Dish dish, int fieldCount = AppSettings.MaximumRatingFieldCount) =>
-        ToStars(dish.GetAverageRating(fieldCount));
+    public static double? GetAverageStarRating(this Dish dish, IReadOnlyList<bool>? enabledFields = null) =>
+        ToStars(dish.GetAverageRating(enabledFields));
 
-    public static double? GetAverageRating(this Dish dish, int fieldCount = AppSettings.MaximumRatingFieldCount)
+    public static double? GetAverageRating(this Dish dish, IReadOnlyList<bool>? enabledFields = null)
     {
         ArgumentNullException.ThrowIfNull(dish);
 
-        return dish.Ratings.Take(fieldCount)
-            .Where(rating => rating != (int)DishRating.None)
-            .Select(rating => (double?)rating)
+        return dish.Ratings
+            .Select((rating, index) => (rating, index))
+            .Where(item => (enabledFields is null || item.index < enabledFields.Count && enabledFields[item.index]) &&
+                           item.rating != (int)DishRating.None)
+            .Select(item => (double?)item.rating)
             .Average();
     }
 }

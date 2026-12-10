@@ -19,7 +19,7 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
     private bool _mealPlanBusy;
     private string? _mealPlanError;
 
-    private int _ratingFieldCount = AppSettings.DefaultRatingFieldCount;
+    private IReadOnlyList<bool> _ratingFieldEnabled = new AppSettings().RatingFieldEnabled;
     private int? _selectedMealPlanEntryId;
 
     public Dishes()
@@ -60,7 +60,7 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
         ? $"generated-dish-{id}"
         : null;
 
-    private double? GetDishStarRating(Dish dish) => dish.GetAverageStarRating(_ratingFieldCount);
+    private double? GetDishStarRating(Dish dish) => dish.GetAverageStarRating(_ratingFieldEnabled);
 
     private string GetDishRowClass(Dish dish) =>
         dish.Id == DishStateService.SelectedDish?.Id ? "selected" : string.Empty;
@@ -164,7 +164,7 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
             await MealPlan.LoadAsync(LifetimeToken);
             var settings = await SettingsService.GetSettingsAsync(LifetimeToken);
             if (IsDisposed) return;
-            _ratingFieldCount = settings.RatingFieldCount;
+            _ratingFieldEnabled = settings.RatingFieldEnabled;
             _dishesLoaded = true;
         }
         catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)

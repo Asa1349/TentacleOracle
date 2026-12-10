@@ -32,8 +32,10 @@ public sealed class SettingsService(IDbContextFactory<AppDbContext> contextFacto
         }
 
         settings.MealCount = input.MealCount;
-        settings.RatingFieldCount = input.RatingFieldCount;
-        settings.RatingNames = input.RatingNames.Select(name => name.Trim()).ToList();
+        settings.RatingNames = input.RatingNames
+            .Select(name => string.IsNullOrWhiteSpace(name) ? null : name.Trim())
+            .ToList();
+        settings.RatingFieldEnabled = [.. input.RatingFieldEnabled];
         await db.SaveChangesAsync(cancellationToken);
     }
 }

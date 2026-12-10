@@ -27,10 +27,11 @@ namespace TentacleOracle.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(7);
 
-                    b.Property<int>("RatingFieldCount")
+                    b.PrimitiveCollection<string>("RatingFieldEnabled")
+                        .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasDefaultValue(2);
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("'[true,true,false,false]'");
 
                     b.PrimitiveCollection<string>("RatingNames")
                         .IsRequired()
@@ -47,7 +48,7 @@ namespace TentacleOracle.Migrations
                         {
                             Id = 1,
                             MealCount = 7,
-                            RatingFieldCount = 2,
+                            RatingFieldEnabled = "[true,true,false,false]",
                             RatingNames = "[\"Rating A\",\"Rating B\",\"Rating C\",\"Rating D\"]"
                         });
                 });
