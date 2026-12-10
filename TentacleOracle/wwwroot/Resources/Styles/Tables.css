@@ -39,6 +39,7 @@ table.content{
 table.content thead th {
     position: sticky;
     top: 0;
+    z-index: 1;
     background-color: var(--color-header);
     color: var(--color-accent);
     text-align: center;
