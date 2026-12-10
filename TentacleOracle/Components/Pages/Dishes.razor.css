@@ -20,9 +20,29 @@
     table-layout: fixed;
 }
 
+.dishes-page ::deep table.content th:nth-child(1),
+.dishes-page ::deep table.content td:nth-child(1) {
+    width: 320px;
+}
+
+.dishes-page ::deep table.content th:nth-child(2),
+.dishes-page ::deep table.content td:nth-child(2) {
+    width: 145px;
+}
+
 .dishes-page ::deep table.content th:nth-child(4),
 .dishes-page ::deep table.content td:nth-child(4) {
     width: 240px;
+}
+
+.dishes-page ::deep table.content th:nth-child(6),
+.dishes-page ::deep table.content td:nth-child(6) {
+    width: 130px;
+}
+
+.dishes-page ::deep table.content th:nth-child(7),
+.dishes-page ::deep table.content td:nth-child(7) {
+    width: 130px;
 }
 
 .dishes-page ::deep table.content th:nth-child(8),
@@ -34,6 +54,11 @@
     display: inline-flex;
     vertical-align: middle;
     color: var(--color-accent);
+}
+
+.dish-rating-star,
+.dish-effort-icon {
+    font-size: 1rem;
 }
 
 .dish-effort-icons {
@@ -70,6 +95,10 @@
     align-content: flex-start;
     gap: 4px;
     min-width: 0;
+}
+
+.dish-diet-list {
+    justify-content: center;
 }
 
 .dishes-bottom-section {

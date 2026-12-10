@@ -24,7 +24,7 @@
             <RowTemplate Context="dish">
                 <td>@dish.Name</td>
                 <td>
-                    <div class="dish-tag-list" aria-label="Diet">
+                    <div class="dish-tag-list dish-diet-list" aria-label="Diet">
                         @foreach (var dietType in dish.DietType)
                         {
                             <span class="text-badge">@dietType.GetDisplayName()</span>
@@ -57,6 +57,7 @@
                                 @for (var iconIndex = 0; iconIndex < effortIconCount; iconIndex++)
                                 {
                                     <MudIcon Icon="@Icons.Material.Filled.HourglassEmpty" Size="Size.Small"
+                                             Class="dish-effort-icon"
                                              aria-hidden="true"/>
                                 }
                             }
