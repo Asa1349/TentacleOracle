@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -41,7 +42,7 @@ public sealed class SettingsServiceTests
 
     [TestCase(true)]
     [TestCase(false)]
-    public async Task SaveMealCountAsync_InsertsOrUpdatesSettings(bool rowExists)
+    public async Task SaveSettingsAsync_InsertsOrUpdatesSettings(bool rowExists)
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         if (!rowExists)
@@ -53,7 +54,12 @@ public sealed class SettingsServiceTests
 
         var service = new SettingsService(database.ContextFactory);
 
-        await service.SaveMealCountAsync(14);
+        await service.SaveSettingsAsync(new AppSettings
+        {
+            MealCount = 14,
+            RatingFieldCount = 4,
+            RatingNames = [" Mama ", "Rating B", "Rating C", "Kind 2"]
+        });
 
         await using var verification = await database.ContextFactory.CreateDbContextAsync();
         var settings = await verification.AppSettings.SingleAsync();
@@ -61,17 +67,45 @@ public sealed class SettingsServiceTests
         {
             Assert.That(settings.Id, Is.EqualTo(1));
             Assert.That(settings.MealCount, Is.EqualTo(14));
+            Assert.That(settings.RatingFieldCount, Is.EqualTo(4));
+            Assert.That(settings.RatingNames, Is.EqualTo(["Mama", "Rating B", "Rating C", "Kind 2"]));
         }
     }
 
-    [TestCase(AppSettings.MinimumMealCount - 1)]
-    [TestCase(AppSettings.MaximumMealCount + 1)]
-    public async Task SaveMealCountAsync_OutOfRange_ThrowsWithoutDatabaseWrite(int count)
+    [TestCase(0)]
+    [TestCase(51)]
+    public async Task SaveSettingsAsync_InvalidRatingName_ThrowsWithoutDatabaseWrite(int nameLength)
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var service = new SettingsService(database.ContextFactory);
+        var input = new AppSettings
+        {
+            RatingNames =
+            {
+                [3] = new string('x', nameLength)
+            }
+        };
+
+        Assert.ThrowsAsync<ValidationException>(() => service.SaveSettingsAsync(input));
+
+        var saved = await service.GetSettingsAsync();
+        Assert.That(saved.RatingNames, Is.EqualTo(new AppSettings().RatingNames));
+    }
+
+    [TestCase(0, 2)]
+    [TestCase(29, 2)]
+    [TestCase(7, 0)]
+    [TestCase(7, 5)]
+    public async Task SaveSettingsAsync_OutOfRange_ThrowsWithoutDatabaseWrite(int mealCount, int ratingFieldCount)
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         var service = new SettingsService(database.ContextFactory);
 
-        Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => service.SaveMealCountAsync(count));
+        Assert.ThrowsAsync<ValidationException>(() => service.SaveSettingsAsync(new AppSettings
+        {
+            MealCount = mealCount,
+            RatingFieldCount = ratingFieldCount
+        }));
 
         await using var verification = await database.ContextFactory.CreateDbContextAsync();
         var settings = await verification.AppSettings.SingleAsync(item => item.Id == 1);

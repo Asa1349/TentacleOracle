@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using TentacleOracle.Data;
 using TentacleOracle.Interfaces;
@@ -7,18 +8,20 @@ namespace TentacleOracle.Services;
 
 public sealed class SettingsService(IDbContextFactory<AppDbContext> contextFactory) : ISettingsService
 {
-    public async Task<int> GetMealCountAsync(CancellationToken cancellationToken = default)
+    public async Task<int> GetMealCountAsync(CancellationToken cancellationToken = default) =>
+        (await GetSettingsAsync(cancellationToken)).MealCount;
+
+    public async Task<AppSettings> GetSettingsAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var settings = await db.AppSettings.AsNoTracking()
             .SingleOrDefaultAsync(settings => settings.Id == 1, cancellationToken);
-        return settings?.MealCount ?? AppSettings.DefaultMealCount;
+        return settings ?? new AppSettings();
     }
 
-    public async Task SaveMealCountAsync(int count, CancellationToken cancellationToken = default)
+    public async Task SaveSettingsAsync(AppSettings input, CancellationToken cancellationToken = default)
     {
-        if (count is < AppSettings.MinimumMealCount or > AppSettings.MaximumMealCount)
-            throw new ArgumentOutOfRangeException(nameof(count));
+        Validator.ValidateObject(input, new ValidationContext(input), validateAllProperties: true);
 
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var settings = await db.AppSettings.FindAsync([1], cancellationToken);
@@ -28,7 +31,9 @@ public sealed class SettingsService(IDbContextFactory<AppDbContext> contextFacto
             db.AppSettings.Add(settings);
         }
 
-        settings.MealCount = count;
+        settings.MealCount = input.MealCount;
+        settings.RatingFieldCount = input.RatingFieldCount;
+        settings.RatingNames = input.RatingNames.Select(name => name.Trim()).ToList();
         await db.SaveChangesAsync(cancellationToken);
     }
 }

@@ -20,7 +20,7 @@ public sealed class DishServiceTests
 
         var result = await new DishService(database.ContextFactory).GetDishesAsync();
 
-        Assert.That(result.Select(dish => dish.Name), Is.EquivalentTo(new[] { "First", "Second" }));
+        Assert.That(result.Select(dish => dish.Name), Is.EquivalentTo(["First", "Second"]));
     }
 
     [Test]
@@ -28,12 +28,17 @@ public sealed class DishServiceTests
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
         var service = new DishService(database.ContextFactory);
-        var dish = CreateDish("Added");
+        var dish = new Dish { Name = "Added", Ratings = [1, 2, 0, 4, 5] };
 
         await service.AddDishAsync(dish);
 
         await using var context = await database.ContextFactory.CreateDbContextAsync();
-        Assert.That(await context.Dishes.Select(item => item.Name).SingleAsync(), Is.EqualTo("Added"));
+        var persisted = await context.Dishes.SingleAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(persisted.Name, Is.EqualTo("Added"));
+            Assert.That(persisted.Ratings, Is.EqualTo([1, 2, 0, 4, 5]));
+        }
     }
 
     [Test]
@@ -83,8 +88,7 @@ public sealed class DishServiceTests
                 Category = "Main",
                 Kcal = 400,
                 Effort = 2,
-                RatingA = 1,
-                RatingR = 3
+                Ratings = [1, 3, 2, 5]
             });
             await context.SaveChangesAsync();
         }
@@ -103,8 +107,7 @@ public sealed class DishServiceTests
             Assert.That(persisted.Name, Is.EqualTo("Soup"));
             Assert.That(persisted.Category, Is.EqualTo("Main"));
             Assert.That(persisted.Effort, Is.EqualTo(2));
-            Assert.That(persisted.RatingA, Is.EqualTo(1));
-            Assert.That(persisted.RatingR, Is.EqualTo(3));
+            Assert.That(persisted.Ratings, Is.EqualTo([1, 3, 2, 5]));
         }
     }
 

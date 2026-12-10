@@ -2,14 +2,42 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TentacleOracle.Models;
 
-public class AppSettings
+public class AppSettings : IValidatableObject
 {
     public const int MinimumMealCount = 1;
     public const int MaximumMealCount = 28;
     public const int DefaultMealCount = 7;
+    public const int MinimumRatingFieldCount = 1;
+    public const int MaximumRatingFieldCount = 4;
+    public const int DefaultRatingFieldCount = 2;
+    public const int RatingNameMaxLength = 25;
 
     public int Id { get; init; } = 1;
 
-    [Range(MinimumMealCount, MaximumMealCount)]
+    [Range(MinimumMealCount, MaximumMealCount, ErrorMessage = "Please enter a whole number between {1} and {2}.")]
     public int MealCount { get; set; } = DefaultMealCount;
+
+    [Range(MinimumRatingFieldCount, MaximumRatingFieldCount)]
+    public int RatingFieldCount { get; set; } = DefaultRatingFieldCount;
+
+    public List<string> RatingNames { get; set; } = ["Rating A", "Rating B", "Rating C", "Rating D"];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (RatingNames.Count < MaximumRatingFieldCount)
+        {
+            yield return new ValidationResult($"Please provide at least {MaximumRatingFieldCount} rating names.",
+                [nameof(RatingNames)]);
+            yield break;
+        }
+
+        for (var index = 0; index < RatingNames.Count; index++)
+        {
+            var name = RatingNames[index];
+            if (string.IsNullOrWhiteSpace(name) || name.Length > RatingNameMaxLength)
+                yield return new ValidationResult(
+                    $"Field {index + 1} name must contain 1 to {RatingNameMaxLength} characters.",
+                    [nameof(RatingNames)]);
+        }
+    }
 }

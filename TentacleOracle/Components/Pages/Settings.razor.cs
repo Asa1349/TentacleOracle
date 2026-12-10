@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Components.Controls;
@@ -15,8 +14,7 @@ public partial class Settings : BasePageWithControlsComponent<SettingsControls>
     private EditContext? _editContext;
     private string? _error;
 
-    private SettingsInput _model = new();
-    private int _persistedMealCount = AppSettings.DefaultMealCount;
+    private AppSettings _model = new();
     private bool _saved;
     private bool _settingsLoaded;
     [Inject] private ILogger<Settings> Logger { get; set; } = null!;
@@ -26,7 +24,7 @@ public partial class Settings : BasePageWithControlsComponent<SettingsControls>
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        ResetForm();
+        ResetForm(new AppSettings());
         SettingsState.SaveRequested += SaveSettingsAsync;
         SettingsState.ResetRequested += ResetChangesAsync;
     }
@@ -54,10 +52,8 @@ public partial class Settings : BasePageWithControlsComponent<SettingsControls>
         Refresh();
         try
         {
-            var mealCount = _model.MealCount;
-            await SettingsService.SaveMealCountAsync(mealCount, LifetimeToken);
+            await SettingsService.SaveSettingsAsync(_model, LifetimeToken);
             if (IsDisposed) return;
-            _persistedMealCount = mealCount;
             _saved = true;
         }
         catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
@@ -88,11 +84,10 @@ public partial class Settings : BasePageWithControlsComponent<SettingsControls>
         Refresh();
         try
         {
-            var mealCount = await SettingsService.GetMealCountAsync(LifetimeToken);
+            var settings = await SettingsService.GetSettingsAsync(LifetimeToken);
             if (IsDisposed) return;
-            _persistedMealCount = mealCount;
             _settingsLoaded = true;
-            ResetForm();
+            ResetForm(settings);
         }
         catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
         {
@@ -113,11 +108,11 @@ public partial class Settings : BasePageWithControlsComponent<SettingsControls>
         }
     }
 
-    private void ResetForm()
+    private void ResetForm(AppSettings settings)
     {
         if (IsDisposed) return;
         if (_editContext != null) _editContext.OnFieldChanged -= OnFieldChanged;
-        _model = new SettingsInput { MealCount = _persistedMealCount };
+        _model = settings;
         _editContext = new EditContext(_model);
         _editContext.OnFieldChanged += OnFieldChanged;
         _saved = false;
@@ -138,12 +133,5 @@ public partial class Settings : BasePageWithControlsComponent<SettingsControls>
         if (_editContext != null) _editContext.OnFieldChanged -= OnFieldChanged;
         base.Dispose();
         GC.SuppressFinalize(this);
-    }
-
-    private sealed class SettingsInput
-    {
-        [Range(AppSettings.MinimumMealCount, AppSettings.MaximumMealCount,
-            ErrorMessage = "Please enter a whole number between {1} and {2}.")]
-        public int MealCount { get; set; } = AppSettings.DefaultMealCount;
     }
 }

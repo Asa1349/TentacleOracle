@@ -15,6 +15,32 @@
 		<p id="meal-count-help">Choose @AppSettings.MinimumMealCount–@AppSettings.MaximumMealCount meals.</p>
 		<ValidationMessage For="@(() => _model.MealCount)"/>
 	</div>
+	<fieldset class="settings-field rating-settings" disabled="@(_busy || !_settingsLoaded)">
+		<legend>Dish ratings</legend>
+		<label for="rating-field-count">Number of rating fields</label>
+		<InputSelect id="rating-field-count" @bind-Value="_model.RatingFieldCount" aria-describedby="rating-field-help">
+			@for (var count = AppSettings.MinimumRatingFieldCount; count <= AppSettings.MaximumRatingFieldCount; count++)
+			{
+				<option value="@count">@count</option>
+			}
+		</InputSelect>
+		<p id="rating-field-help">Only the first selected number of fields appear in Add/Edit Dish. Hidden fields keep
+			their names and ratings.</p>
+		<ValidationMessage For="@(() => _model.RatingFieldCount)"/>
+		<div class="rating-field-names">
+			@for (var index = 0; index < AppSettings.MaximumRatingFieldCount; index++)
+			{
+				var slot = index;
+				var inputId = $"rating-name-{slot + 1}";
+				<div>
+					<label for="@inputId">Field @(slot + 1) name</label>
+					<InputText id="@inputId" @bind-Value="_model.RatingNames[slot]"
+					           maxlength="@AppSettings.RatingNameMaxLength"/>
+				</div>
+			}
+		</div>
+		<ValidationMessage For="@(() => _model.RatingNames)"/>
+	</fieldset>
 	@if (_saved)
 	{
 		<p class="settings-feedback" role="status">Settings saved.</p>
