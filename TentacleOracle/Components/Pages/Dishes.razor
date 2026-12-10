@@ -1,5 +1,6 @@
 ﻿@page "/dishes"
 @using TentacleOracle.BusinessLogic
+@using TentacleOracle.Enums
 @using TentacleOracle.Extensions
 @using TentacleOracle.Models
 @inherits TentacleOracle.Components.Base.BasePageWithControlsComponent<TentacleOracle.Components.Controls.DishesControls>
@@ -40,7 +41,28 @@
                     </div>
                 </td>
                 <td>@dish.Kcal</td>
-                <td>@dish.Effort</td>
+                <td>
+                    @{
+                        var effortLabel = ((DishEffort)dish.Effort).GetDisplayName();
+                        var effortIconCount = Math.Clamp(dish.Effort, 0, 5);
+                    }
+                    <MudTooltip Text="@effortLabel">
+                        <span class="dish-effort-icons" role="img" aria-label="@effortLabel" title="@effortLabel">
+                            @if (effortIconCount == 0)
+                            {
+                                <span aria-hidden="true">-</span>
+                            }
+                            else
+                            {
+                                @for (var iconIndex = 0; iconIndex < effortIconCount; iconIndex++)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Filled.HourglassEmpty" Size="Size.Small"
+                                             aria-hidden="true"/>
+                                }
+                            }
+                        </span>
+                    </MudTooltip>
+                </td>
                 <td>
                     @if (GetDishStarRating(dish) is { } stars)
                     {
@@ -56,7 +78,7 @@
                                     >= -0.5 => Icons.Material.Filled.StarHalf,
                                     _ => Icons.Material.Filled.StarBorder
                                 };
-                                <MudIcon Icon="@icon" Size="Size.Small" aria-hidden="true"/>
+                                <MudIcon Icon="@icon" Size="Size.Small" Class="dish-rating-star" aria-hidden="true"/>
                             }
                         </span>
                     }

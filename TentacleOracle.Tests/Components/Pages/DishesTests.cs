@@ -45,7 +45,8 @@ public sealed class DishesTests
             .Concat(Enumerable.Repeat(Icons.Material.Filled.StarHalf, half))
             .Concat(Enumerable.Repeat(Icons.Material.Filled.StarBorder, empty));
 
-        Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
+        Assert.That(cut.FindComponents<MudIcon>().Where(icon => icon.Instance.Class == "dish-rating-star")
+            .Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
         if (ratingA == 0 && ratingB == 0)
             Assert.That(cut.Find("tbody [aria-label='Not rated']").TextContent, Is.EqualTo("-"));
     }
@@ -59,7 +60,25 @@ public sealed class DishesTests
         var expectedIcons = Enumerable.Repeat(Icons.Material.Filled.Star, 3)
             .Concat(Enumerable.Repeat(Icons.Material.Filled.StarBorder, 2));
 
-        Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
+        Assert.That(cut.FindComponents<MudIcon>().Where(icon => icon.Instance.Class == "dish-rating-star")
+            .Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
+    }
+
+    [Test]
+    public void Effort_RendersHourglassesAndDescriptionTooltip()
+    {
+        using var context = new TestContext();
+        var dish = new Dish { Name = "Quick dish", Effort = 3 };
+        var cut = RenderDishes(context, dish);
+        var effortIcons = cut.FindAll(".dish-effort-icons .mud-icon-root");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(effortIcons, Has.Count.EqualTo(3));
+            Assert.That(cut.Find(".dish-effort-icons").GetAttribute("aria-label"), Is.EqualTo("3 - Medium Effort"));
+            Assert.That(cut.FindComponents<MudTooltip>().Any(tooltip => tooltip.Instance.Text == "3 - Medium Effort"),
+                Is.True);
+        }
     }
 
     [Test]

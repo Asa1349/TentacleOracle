@@ -31,6 +31,13 @@
     color: var(--color-accent);
 }
 
+.dish-effort-icons {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    color: var(--color-accent);
+}
+
 .dish-tag-list {
     display: flex;
     flex-wrap: wrap;
