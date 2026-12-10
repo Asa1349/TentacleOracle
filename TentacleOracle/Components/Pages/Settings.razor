@@ -29,6 +29,7 @@
 				<div class="rating-field">
 					<label class="rating-field-toggle" for="@enabledId">
 						<InputCheckbox id="@enabledId" @bind-Value="_model.RatingFieldEnabled[slot]"
+						               class="form-checkbox"
 						               aria-label="@enabledLabel"/>
 					</label>
 					<InputText id="@nameId" @bind-Value="_model.RatingNames[slot]"

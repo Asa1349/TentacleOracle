@@ -66,12 +66,6 @@
     align-items: center;
 }
 
-.rating-field-toggle ::deep input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--color-accent);
-}
 
 @media (max-width: 760px) {
     .rating-field-names {

@@ -15,16 +15,17 @@
                 <legend>Recipe data</legend>
                 @if (Version.Servings is { } servings)
                 {
-                    <label><input type="checkbox" @bind="_includeServings"/> Servings: @servings</label>
+                    <label><input class="form-checkbox" type="checkbox" @bind="_includeServings"/> Servings: @servings
+                    </label>
                 }
                 @if (Version.CaloriesPerServing is { } calories)
                 {
-                    <label><input type="checkbox" @bind="_includeCalories"/> Calories per
+                    <label><input class="form-checkbox" type="checkbox" @bind="_includeCalories"/> Calories per
                         serving: @calories kcal</label>
                 }
                 @if (Version.PreparationTimeMinutes is { } preparationTime)
                 {
-                    <label><input type="checkbox" @bind="_includePreparationTime"/> Preparation
+                    <label><input class="form-checkbox" type="checkbox" @bind="_includePreparationTime"/> Preparation
                         time: @preparationTime min</label>
                 }
                 @if (Version.Servings is null && Version.CaloriesPerServing is null && Version.PreparationTimeMinutes is null)
@@ -57,7 +58,7 @@
                             <label class="print-picture" @key="picture">
                                 <img src="@picture.GetRecipeImageUrl()" alt="" loading="lazy"/>
                                 <span class="print-picture-label">
-                                    <input type="checkbox" disabled="@isCover"
+                                    <input class="form-checkbox" type="checkbox" disabled="@isCover"
                                            checked="@(!isCover && _additionalPictures.Contains(pictureIndex))"
                                            @onchange="args => SetAdditionalPicture(pictureIndex, args.Value is true)"/>
                                     <span class="print-picture-name"
@@ -75,8 +76,10 @@
 
             <fieldset class="print-option-group">
                 <legend>Recipe footer</legend>
-                <label><input type="checkbox" @bind="_includePrintDate"/> Include the printing date</label>
-                <label><input type="checkbox" @bind="_includePageNumbers"/> Include page numbers on multi-page
+                <label><input class="form-checkbox" type="checkbox" @bind="_includePrintDate"/> Include the printing
+                    date</label>
+                <label><input class="form-checkbox" type="checkbox" @bind="_includePageNumbers"/> Include page numbers
+                    on multi-page
                     prints</label>
             </fieldset>
 

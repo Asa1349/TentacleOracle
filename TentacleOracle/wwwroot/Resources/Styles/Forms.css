@@ -10,12 +10,12 @@
     gap: 8px;
 }
 
-.dish-dialog .form-field input,
+.dish-dialog .form-field input:not([type="checkbox"]),
 .dish-dialog .form-field select,
-.recipe-dialog .form-field input,
+.recipe-dialog .form-field input:not([type="checkbox"]),
 .recipe-dialog .form-field select,
 .recipe-dialog .form-field textarea,
-.settings-field input {
+.settings-field input:not([type="checkbox"]) {
     width: 100%;
     min-width: 0;
     padding: 5px 8px;
@@ -27,12 +27,26 @@
     color-scheme: dark;
 }
 
-.dish-dialog .form-field input:focus,
+.dish-dialog .form-field input:not([type="checkbox"]):focus,
 .dish-dialog .form-field select:focus,
-.recipe-dialog .form-field input:focus,
+.recipe-dialog .form-field input:not([type="checkbox"]):focus,
 .recipe-dialog .form-field select:focus,
 .recipe-dialog .form-field textarea:focus,
-.settings-field input:focus {
+.settings-field input:not([type="checkbox"]):focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.form-checkbox {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+}
+
+.form-checkbox:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }

@@ -46,6 +46,8 @@ public sealed class RecipePrintOptionsTests
 
         var clickPrint = cut.Find(".recipe-version-print-trigger").ClickAsync(new MouseEventArgs());
         cut.WaitForElement(".print-options");
+        Assert.That(cut.FindAll(".print-options input.form-checkbox"),
+            Has.Count.EqualTo(cut.FindAll(".print-options input[type='checkbox']").Count));
         Assert.That(context.JSInterop.Invocations[PrintFunction], Is.Empty);
         await cut.Find(".print-options-actions button:last-child").ClickAsync(new MouseEventArgs());
         await clickPrint;

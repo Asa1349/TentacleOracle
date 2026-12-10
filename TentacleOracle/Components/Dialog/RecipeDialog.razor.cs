@@ -479,7 +479,8 @@ public partial class RecipeDialog : LifetimeComponentBase
             Category = linkedDish.Category,
             Kcal = conflict.RecipeKcal,
             Effort = linkedDish.Effort,
-            Ratings = linkedDish.Ratings
+            Ratings = linkedDish.Ratings,
+            NutritionTags = linkedDish.NutritionTags
         };
         var dishIndex = _dishes.FindIndex(dish => dish.Id == updatedDish.Id);
         if (dishIndex >= 0) _dishes[dishIndex] = updatedDish;
