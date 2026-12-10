@@ -12,7 +12,7 @@ using TentacleOracle.Services;
 using TentacleOracle.Tests.TestData;
 using TestContext = Bunit.TestContext;
 
-namespace TentacleOracle.Tests.Components;
+namespace TentacleOracle.Tests.Components.Pages;
 
 [TestFixture]
 public sealed class DishesTests
@@ -22,35 +22,56 @@ public sealed class DishesTests
     {
         using var context = new TestContext();
         var dish = DishFactory.Create(1, "Test dinner");
-        var dishState = new DishStateService();
-        var dishService = new Mock<IDishService>(MockBehavior.Strict);
-        var settingsService = new Mock<ISettingsService>(MockBehavior.Strict);
-        var generator = new Mock<IMealPlanGenerator>(MockBehavior.Strict);
-        dishService.Setup(service => service.GetDishesAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync([dish]);
-        settingsService.Setup(service => service.GetMealCountAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(AppSettings.DefaultMealCount);
-        generator.Setup(service => service.Generate(It.IsAny<IReadOnlyList<Dish>>(), It.IsAny<int>()))
-            .Returns((IReadOnlyList<Dish> dishes, int count) => dishes.Take(count).ToArray());
-
-        context.JSInterop.Mode = JSRuntimeMode.Loose;
-        context.Services.AddMudServices();
-        context.Services.AddSingleton(dishState);
-        context.Services.AddSingleton(new NavigationStateService());
-        context.Services.AddSingleton(new MealPlanService(dishService.Object, settingsService.Object,
-            generator.Object));
-        context.Services.AddSingleton(Mock.Of<IDialogService>());
-        context.RenderComponent<MudPopoverProvider>();
-        var cut = context.RenderComponent<Dishes>();
+        var cut = RenderDishes(context, dish);
 
         await cut.Find("tbody tr").ClickAsync(new MouseEventArgs());
         await cut.Find("button[aria-label='Add to plan']").ClickAsync(new MouseEventArgs());
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(dishState.SelectedDish, Is.SameAs(dish));
+            Assert.That(context.Services.GetRequiredService<DishStateService>().SelectedDish, Is.SameAs(dish));
             Assert.That(cut.Find(".generated-meal-list").TextContent, Does.Contain("Test dinner"));
             Assert.That(cut.Find("button[aria-label='Remove from plan']").HasAttribute("disabled"), Is.False);
         }
+    }
+
+    [TestCase(0, 0, 0, 0, 0)]
+    [TestCase(1, 0, 5, 0, 0)]
+    [TestCase(2, 3, 3, 1, 1)]
+    [TestCase(5, 5, 1, 0, 4)]
+    public void Rating_RendersExpectedStars(int ratingA, int ratingR, int full, int half, int empty)
+    {
+        using var context = new TestContext();
+        var cut = RenderDishes(context, DishFactory.Create(ratingA: ratingA, ratingR: ratingR));
+        var expectedIcons = Enumerable.Repeat(Icons.Material.Filled.Star, full)
+            .Concat(Enumerable.Repeat(Icons.Material.Filled.StarHalf, half))
+            .Concat(Enumerable.Repeat(Icons.Material.Filled.StarBorder, empty));
+
+        Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
+        if (ratingA == 0 && ratingR == 0)
+            Assert.That(cut.Find("tbody [aria-label='Not rated']").TextContent, Is.EqualTo("-"));
+    }
+
+    private static IRenderedComponent<Dishes> RenderDishes(TestContext context, params Dish[] dishes)
+    {
+        var dishService = new Mock<IDishService>(MockBehavior.Strict);
+        var settingsService = new Mock<ISettingsService>(MockBehavior.Strict);
+        var generator = new Mock<IMealPlanGenerator>(MockBehavior.Strict);
+        dishService.Setup(service => service.GetDishesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(dishes.ToList());
+        settingsService.Setup(service => service.GetMealCountAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(AppSettings.DefaultMealCount);
+        generator.Setup(service => service.Generate(It.IsAny<IReadOnlyList<Dish>>(), It.IsAny<int>()))
+            .Returns((IReadOnlyList<Dish> availableDishes, int count) => availableDishes.Take(count).ToArray());
+
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        context.Services.AddMudServices();
+        context.Services.AddSingleton(new DishStateService());
+        context.Services.AddSingleton(new NavigationStateService());
+        context.Services.AddSingleton(new MealPlanService(dishService.Object, settingsService.Object,
+            generator.Object));
+        context.Services.AddSingleton(Mock.Of<IDialogService>());
+        context.RenderComponent<MudPopoverProvider>();
+        return context.RenderComponent<Dishes>();
     }
 }

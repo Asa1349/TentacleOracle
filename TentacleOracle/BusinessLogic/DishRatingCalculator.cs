@@ -5,6 +5,16 @@ namespace TentacleOracle.BusinessLogic;
 
 public static class DishRatingCalculator
 {
+    public const int MaxRatingStars = (int)DishRating.NotGood;
+
+    // The stored scale starts at 1 for the best rating; the star scale runs in the opposite direction.
+    private static double? ToStars(double? rating) => MaxRatingStars + (int)DishRating.VeryTasty - rating;
+
+    public static double? GetStarRating(this DishRating rating) =>
+        ToStars(rating == DishRating.None ? null : (int)rating);
+
+    public static double? GetAverageStarRating(this Dish dish) => ToStars(dish.GetAverageRating());
+
     public static double? GetAverageRating(this Dish dish)
     {
         ArgumentNullException.ThrowIfNull(dish);

@@ -2,8 +2,10 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
+using TentacleOracle.BusinessLogic;
 using TentacleOracle.Components.Base;
 using TentacleOracle.Enums;
+using TentacleOracle.Extensions;
 using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 
@@ -11,6 +13,11 @@ namespace TentacleOracle.Components.Dialog;
 
 public partial class DishDialog : LifetimeComponentBase
 {
+    private static readonly DishRating[] RatingOptions = Enum.GetValues<DishRating>()
+        .OrderByDescending(rating => rating == DishRating.None)
+        .ThenByDescending(rating => rating.GetStarRating())
+        .ToArray();
+
     private EditContext _editContext = null!;
     private string? _error;
     private DishInput _model = new();
@@ -27,6 +34,10 @@ public partial class DishDialog : LifetimeComponentBase
     [Parameter] public Dish? DishToEdit { get; set; }
 
     private bool IsEditing => DishToEdit != null;
+
+    private static string FormatRatingOption(DishRating rating) => rating.GetStarRating() is { } stars
+        ? $"{stars:0} ★ – {rating.GetDisplayName()}"
+        : rating.GetDisplayName();
 
     protected override void OnInitialized()
     {

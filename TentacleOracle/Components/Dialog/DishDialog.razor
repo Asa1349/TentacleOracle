@@ -72,15 +72,15 @@
                             <label id="dish-rating-alex-label">Rating A</label>
                             <MudSelect T="DishRating" InputId="dish-rating-alex" @bind-Value="_model.RatingA"
                                        aria-labelledby="dish-rating-alex-label"
-                                       ToStringFunc="@(value => value.GetDisplayName())"
+                                       ToStringFunc="@FormatRatingOption"
                                        For="@(() => _model.RatingA)" Class="dish-dropdown"
                                        PopoverClass="dish-dropdown-popover" Underline="false" Margin="Margin.Dense"
                                        OpenIcon="@Icons.Material.Filled.ExpandMore"
                                        CloseIcon="@Icons.Material.Filled.ExpandMore"
                                        Disabled="@_saving" Dense="true">
-                                @foreach (var value in Enum.GetValues<DishRating>())
+                                @foreach (var value in RatingOptions)
                                 {
-                                    <MudSelectItem Value="@value">@value.GetDisplayName()</MudSelectItem>
+                                    <MudSelectItem Value="@value">@FormatRatingOption(value)</MudSelectItem>
                                 }
                             </MudSelect>
                             <ValidationMessage For="@(() => _model.RatingA)"/>
@@ -89,15 +89,15 @@
                             <label id="dish-rating-rainer-label">Rating B</label>
                             <MudSelect T="DishRating" InputId="dish-rating-rainer" @bind-Value="_model.RatingR"
                                        aria-labelledby="dish-rating-rainer-label"
-                                       ToStringFunc="@(value => value.GetDisplayName())"
+                                       ToStringFunc="@FormatRatingOption"
                                        For="@(() => _model.RatingR)" Class="dish-dropdown"
                                        PopoverClass="dish-dropdown-popover" Underline="false" Margin="Margin.Dense"
                                        OpenIcon="@Icons.Material.Filled.ExpandMore"
                                        CloseIcon="@Icons.Material.Filled.ExpandMore"
                                        Disabled="@_saving" Dense="true">
-                                @foreach (var value in Enum.GetValues<DishRating>())
+                                @foreach (var value in RatingOptions)
                                 {
-                                    <MudSelectItem Value="@value">@value.GetDisplayName()</MudSelectItem>
+                                    <MudSelectItem Value="@value">@FormatRatingOption(value)</MudSelectItem>
                                 }
                             </MudSelect>
                             <ValidationMessage For="@(() => _model.RatingR)"/>

@@ -19,7 +19,7 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
         new() { HeaderText = "Category", SortKeySelector = dish => dish.Category },
         new() { HeaderText = "kcal/Serving", SortKeySelector = dish => dish.Kcal },
         new() { HeaderText = "Effort", SortKeySelector = dish => dish.Effort },
-        new() { HeaderText = "Rating", SortKeySelector = dish => dish.GetAverageRating() }
+        new() { HeaderText = "Rating", SortKeySelector = dish => dish.GetAverageStarRating() }
     ];
 
     private bool _dishesLoaded;

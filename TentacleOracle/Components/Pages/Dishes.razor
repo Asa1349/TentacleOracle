@@ -24,7 +24,29 @@
                 <td>@dish.Category</td>
                 <td>@dish.Kcal</td>
                 <td>@dish.Effort</td>
-                <td>@(dish.GetAverageRating()?.ToString() ?? "-")</td>
+                <td>
+                    @if (dish.GetAverageStarRating() is { } stars)
+                    {
+                        const int maxRatingStars = DishRatingCalculator.MaxRatingStars;
+                        var ratingLabel = $"{stars:0.#} out of {maxRatingStars} stars";
+                        <span class="dish-rating-stars" role="img" aria-label="@ratingLabel" title="@ratingLabel">
+                            @for (var star = 1; star <= maxRatingStars; star++)
+                            {
+                                var icon = (stars - star) switch
+                                {
+                                    >= 0 => Icons.Material.Filled.Star,
+                                    >= -0.5 => Icons.Material.Filled.StarHalf,
+                                    _ => Icons.Material.Filled.StarBorder
+                                };
+                                <MudIcon Icon="@icon" Size="Size.Small" aria-hidden="true"/>
+                            }
+                        </span>
+                    }
+                    else
+                    {
+                        <span role="img" aria-label="Not rated">-</span>
+                    }
+                </td>
             </RowTemplate>
         </SortableTable>
     </div>

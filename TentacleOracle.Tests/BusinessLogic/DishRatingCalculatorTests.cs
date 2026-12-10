@@ -1,4 +1,5 @@
 using TentacleOracle.BusinessLogic;
+using TentacleOracle.Enums;
 using TentacleOracle.Tests.TestData;
 
 namespace TentacleOracle.Tests.BusinessLogic;
@@ -6,14 +7,11 @@ namespace TentacleOracle.Tests.BusinessLogic;
 [TestFixture]
 public sealed class DishRatingCalculatorTests
 {
-    [TestCase(0, 0, null)]
-    [TestCase(2, 0, 2d)]
-    [TestCase(0, 3, 3d)]
-    [TestCase(2, 3, 2.5d)]
-    [TestCase(3, 2, 2.5d)]
-    [TestCase(1, 1, 1d)]
-    [TestCase(5, 5, 5d)]
-    [TestCase(1, 5, 3d)]
+    [TestCaseSource(typeof(DishRatingCases), nameof(DishRatingCases.StarRatings))]
+    public void GetStarRating_MapsStoredRating(DishRating rating, double? expected) =>
+        Assert.That(rating.GetStarRating(), Is.EqualTo(expected));
+
+    [TestCaseSource(typeof(DishRatingCases), nameof(DishRatingCases.AverageRatings))]
     public void GetAverageRating_IgnoresUnratedValues(int ratingA, int ratingR, double? expected)
     {
         var dish = DishFactory.Create(ratingA: ratingA, ratingR: ratingR);
