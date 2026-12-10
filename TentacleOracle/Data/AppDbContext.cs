@@ -23,6 +23,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Dish>()
             .PrimitiveCollection(dish => dish.Ratings)
             .HasDefaultValueSql("'[]'");
+        modelBuilder.Entity<Dish>()
+            .PrimitiveCollection(dish => dish.NutritionTags)
+            .HasDefaultValueSql("'[]'");
 
         modelBuilder.Entity<AppSettingsModel>(entity =>
         {

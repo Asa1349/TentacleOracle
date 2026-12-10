@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using TentacleOracle.Enums;
 
 namespace TentacleOracle.Models;
 
@@ -13,4 +14,5 @@ public class Dish
     public int Kcal { get; init; }
     public int Effort { get; init; }
     public int[] Ratings { get; init; } = [];
+    public DishNutritionTag[] NutritionTags { get; init; } = [];
 }

@@ -75,6 +75,12 @@ namespace TentacleOracle.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.PrimitiveCollection<string>("NutritionTags")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("'[]'");
+
                     b.PrimitiveCollection<string>("Ratings")
                         .IsRequired()
                         .ValueGeneratedOnAdd()

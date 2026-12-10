@@ -37,6 +37,7 @@ public sealed class MigrationTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(dish.Ratings, Is.EqualTo([2, 4]));
+            Assert.That(dish.NutritionTags, Is.Empty);
             Assert.That(storedRatings, Is.EqualTo("[2,4]"));
             Assert.That(ratingColumns, Is.EqualTo(["Ratings"]));
             Assert.That(settings.MealCount, Is.EqualTo(12));
