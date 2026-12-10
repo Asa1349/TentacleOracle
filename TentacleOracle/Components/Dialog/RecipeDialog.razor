@@ -186,7 +186,7 @@
                                                 aria-disabled="@IsAddPictureDisabled(version)"
                                                 title="@GetAddPictureDisabledReason(version)">
                                                 Add picture
-                                                <InputFile OnChange="args => AddPicturesAsync(version, args)"
+                                                <InputFile OnChange="@(args => AddPicturesAsync(version, args))"
                                                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                                                            multiple disabled="@IsAddPictureDisabled(version)"
                                                            style="position:absolute; inset:0; opacity:0; width:100%; cursor:pointer;"/>
@@ -204,10 +204,10 @@
 
                     <div class="recipe-dialog-actions">
                         <div class="recipe-dialog-add-actions">
-                            <button type="button" class="styled-button" @onclick="AddVersion">Add version</button>
+                            <button type="button" class="styled-button" @onclick="AddVersion">Add text</button>
                             <label class="styled-button" style="position:relative; overflow:hidden;">
                                 Add PDF
-                                <InputFile OnChange="AddPdfAsync" accept=".pdf,application/pdf" disabled="@_saving"
+                                <InputFile OnChange="@AddPdfAsync" accept=".pdf,application/pdf" disabled="@_saving"
                                            style="position:absolute; inset:0; opacity:0; width:100%; cursor:pointer;"/>
                             </label>
                             <button type="button" class="styled-button" @onclick="AddUrl">Add URL</button>

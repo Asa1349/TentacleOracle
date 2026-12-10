@@ -70,11 +70,18 @@ public sealed class RecipesTests
             Name = "Chefkoch",
             Url = "www.example.com/recipe"
         };
+        var pdfVersion = new RecipeVersion
+        {
+            Id = 3,
+            Type = RecipeVersionType.Pdf,
+            Name = "Scanned recipe",
+            PdfStorageKey = "recipe-scan"
+        };
         var recipe = new Recipe
         {
             Id = 1,
             Name = "Chocolate cake",
-            Versions = [version, urlVersion]
+            Versions = [version, urlVersion, pdfVersion]
         };
         var recipeService = new Mock<IRecipeService>(MockBehavior.Strict);
         recipeService.Setup(service => service.GetRecipesAsync(It.IsAny<CancellationToken>()))
@@ -92,11 +99,23 @@ public sealed class RecipesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(cut.Find("tbody tr").TextContent, Does.Contain("Chocolate cake"));
-            Assert.That(cut.Find("button.recipe-version-link").TextContent, Is.EqualTo("Family version"));
-            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("href"),
+            Assert.That(cut.FindAll(".recipe-version-icon").Select(icon => icon.GetAttribute("title")),
+                Is.EqualTo(["Text", "Web", "PDF"]));
+            Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon),
+                Is.EqualTo([
+                    Icons.Material.Filled.Description, Icons.Material.Filled.Language,
+                    Icons.Material.Filled.PictureAsPdf
+                ]));
+            Assert.That(cut.FindAll(".recipe-version-link").Select(link => link.GetAttribute("aria-label")),
+                Is.EqualTo(["Family version (Text)", "Chefkoch (Web)", "Scanned recipe (PDF)"]));
+            Assert.That(cut.Find("button.recipe-version-link .recipe-version-name").TextContent,
+                Is.EqualTo("Family version"));
+            var links = cut.FindAll("a.recipe-version-link");
+            Assert.That(links[0].GetAttribute("href"),
                 Is.EqualTo("https://www.example.com/recipe"));
-            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("target"), Is.EqualTo("_blank"));
-            Assert.That(cut.Find("a.recipe-version-link").GetAttribute("rel"), Is.EqualTo("noopener noreferrer"));
+            Assert.That(links[1].GetAttribute("href"), Is.EqualTo("/recipe-pdfs/recipe-scan"));
+            Assert.That(links.Select(link => link.GetAttribute("target")), Is.All.EqualTo("_blank"));
+            Assert.That(links.Select(link => link.GetAttribute("rel")), Is.All.EqualTo("noopener noreferrer"));
             Assert.That(recipeState.SelectedRecipe, Is.SameAs(recipe));
             Assert.That(cut.Find("tbody tr").ClassList, Does.Contain("selected"));
         }

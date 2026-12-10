@@ -32,29 +32,48 @@
 						<div class="recipe-version-list">
 							@foreach (var version in recipe.Versions)
 							{
+								var (typeLabel, typeIcon) = version.Type switch
+								{
+									RecipeVersionType.Text => ("Text", Icons.Material.Outlined.Description),
+									RecipeVersionType.Pdf => ("PDF", Icons.Material.Outlined.PictureAsPdf),
+									RecipeVersionType.Url => ("Web", Icons.Material.Outlined.Language),
+									_ => ("Unknown", Icons.Material.Outlined.HelpOutline)
+								};
+								var accessibleLabel = $"{version.Name} ({typeLabel})";
+								RenderFragment versionContent = @<text>
+										                                 <span class="recipe-version-icon"
+										                                       title="@typeLabel" aria-hidden="true">
+										<MudIcon Icon="@typeIcon" Size="Size.Small"/>
+									</span>
+										                                 <span
+											                                 class="recipe-version-name">@version.Name</span>
+									                                 </text>;
+
 								@if (version.Type == RecipeVersionType.Url && WebUrlHelper.Normalize(version.Url) is { } webUrl)
 								{
 									<a @key="version.Id" class="recipe-version-link" href="@webUrl"
+									   aria-label="@accessibleLabel"
 									   target="_blank" rel="noopener noreferrer"
 									   @onclick:stopPropagation="true">
-										@version.Name
+										@versionContent
 									</a>
 								}
-								else if (version.Type == RecipeVersionType.Pdf && version.PdfStorageKey != null)
+								else if (version is { Type: RecipeVersionType.Pdf, PdfStorageKey: not null })
 								{
 									<a @key="version.Id" class="recipe-version-link"
-									   href="@($"/recipe-pdfs/{version.PdfStorageKey}")"
+									   href="@($"/recipe-pdfs/{version.PdfStorageKey}")" aria-label="@accessibleLabel"
 									   target="_blank" rel="noopener noreferrer"
 									   @onclick:stopPropagation="true">
-										@version.Name
+										@versionContent
 									</a>
 								}
 								else
 								{
 									<button @key="version.Id" type="button" class="recipe-version-link"
+									        aria-label="@accessibleLabel"
 									        @onclick="() => OpenVersionAsync(recipe, version)"
 									        @onclick:stopPropagation="true">
-										@version.Name
+										@versionContent
 									</button>
 								}
 							}

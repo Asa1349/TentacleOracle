@@ -1,0 +1,8 @@
+.text-badge {
+    flex-shrink: 0;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--color-header);
+    font-size: 0.75em;
+    font-weight: 700;
+}
