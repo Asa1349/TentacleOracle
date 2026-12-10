@@ -27,6 +27,13 @@ public partial class RecipeVersionDialog
 
     [Parameter, EditorRequired] public RecipeVersion Version { get; set; } = null!;
 
+    private bool IsFullScreen => MudDialog.Options.FullScreen == true;
+
+    private string FullScreenActionLabel => IsFullScreen ? "Exit full screen" : "Enter full screen";
+
+    private Task ToggleFullScreenAsync() =>
+        MudDialog.SetOptionsAsync(MudDialog.Options with { FullScreen = !IsFullScreen });
+
     private static string FormatDate(DateTime date) =>
         date.ToLocalTime().ToString(GlobalConstants.DefaultDateFormat, CultureInfo.CurrentCulture);
 

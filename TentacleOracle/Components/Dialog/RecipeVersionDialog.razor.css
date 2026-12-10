@@ -10,6 +10,29 @@
     color: var(--color-text-secondary);
 }
 
+.recipe-version-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.recipe-version-dialog--fullscreen {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.recipe-version-dialog--fullscreen .dialog-header {
+    flex: none;
+}
+
+.recipe-version-dialog--fullscreen .recipe-version-content {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+}
+
 .recipe-version-heading {
     display: flex;
     align-items: flex-start;

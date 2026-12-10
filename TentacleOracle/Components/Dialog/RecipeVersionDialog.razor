@@ -1,12 +1,23 @@
 @using TentacleOracle.Extensions
-<MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);" ContentClass="pa-0">
+<MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);"
+           ContentClass="@(IsFullScreen ? "pa-0 d-flex flex-column" : "pa-0")">
     <DialogContent>
-        <article class="recipe-version-dialog" aria-labelledby="recipe-version-title">
+        <article
+            class="@(IsFullScreen ? "recipe-version-dialog recipe-version-dialog--fullscreen" : "recipe-version-dialog")"
+            aria-labelledby="recipe-version-title">
             <header class="dialog-header">
                 <h2>Recipe</h2>
-                <button type="button" class="title-bar-button" aria-label="Close dialog"
-                        @onclick="Close">X
-                </button>
+                <div class="recipe-version-header-actions">
+                    <button type="button" class="title-bar-button" aria-label="@FullScreenActionLabel"
+                            title="@FullScreenActionLabel" @onclick="ToggleFullScreenAsync">
+                        <MudIcon
+                            Icon="@(IsFullScreen ? Icons.Material.Filled.FullscreenExit : Icons.Material.Filled.Fullscreen)"
+                            Size="Size.Small"/>
+                    </button>
+                    <button type="button" class="title-bar-button" aria-label="Close dialog"
+                            @onclick="Close">X
+                    </button>
+                </div>
             </header>
             <div class="recipe-version-content">
                 <div class="recipe-version-heading">
