@@ -74,6 +74,13 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
 
     private double? GetDishStarRating(Dish dish) => dish.GetAverageStarRating(_ratingFieldEnabled);
 
+    private static int GetHealthRating(Dish dish) =>
+        Math.Clamp(dish.HealthRating ?? GetDummyHealthRating(dish), 0, 100);
+
+    // Replace this stable placeholder with the real health-rating calculation when it is defined.
+    private static int GetDummyHealthRating(Dish dish) => (int)Math.Abs((long)dish.Id * 37 % 101);
+
+
     private string GetDishRowClass(Dish dish) =>
         dish.Id == DishStateService.SelectedDish?.Id ? "selected" : string.Empty;
 

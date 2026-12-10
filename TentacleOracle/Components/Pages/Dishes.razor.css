@@ -38,6 +38,27 @@
     color: var(--color-accent);
 }
 
+.dish-health-rating {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+    border-radius: 50%;
+    --health-rating-angle: 0deg;
+    background: conic-gradient(from 0deg, transparent 0 var(--health-rating-angle, 0deg),
+    var(--color-background) var(--health-rating-angle, 0deg) 360deg),
+    conic-gradient(from 0deg, var(--color-health-rating-red) 0%, var(--color-health-rating-orange) 25%,
+            var(--color-health-rating-yellow) 50%, var(--color-health-rating-light-green) 75%,
+            var(--color-health-rating-dark-green) 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+}
+
+.dish-health-rating:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
 .dish-tag-list {
     display: flex;
     flex-wrap: wrap;

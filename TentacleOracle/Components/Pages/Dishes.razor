@@ -87,7 +87,20 @@
                         <span role="img" aria-label="Not rated">-</span>
                     }
                 </td>
-                <td>@(dish.HealthRating?.ToString() ?? "-")</td>
+                <td>
+                    @{
+                        var healthRating = GetHealthRating(dish);
+                        var healthRatingText = $"{healthRating}%";
+                        var healthRatingLabel = $"Health rating {healthRatingText}";
+                        var healthRatingAngle = healthRating * 3.6;
+                        var healthRatingStyle = $"--health-rating-progress: {healthRating}%; " +
+                                                $"--health-rating-angle: {healthRatingAngle}deg;";
+                    }
+                    <MudTooltip Text="@healthRatingText">
+                        <span class="dish-health-rating" role="img" aria-label="@healthRatingLabel"
+                              tabindex="0" style="@healthRatingStyle"></span>
+                    </MudTooltip>
+                </td>
             </RowTemplate>
         </SortableTable>
     </div>

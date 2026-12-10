@@ -34,6 +34,15 @@ public static class DishRatingCases
         new(5, 5, 1, 0, 4)
     ];
 
+    public static IEnumerable<TestCaseData> HealthRatingRingAngles =>
+    [
+        new(0, 0),
+        new(25, 90),
+        new(50, 180),
+        new(75, 270),
+        new(100, 360)
+    ];
+
     public static IEnumerable<TestCaseData> EnabledFieldAverages =>
     [
         new(new[] { 5, 1, 1, 5 }, new[] { true, false, true, false }, 3d),

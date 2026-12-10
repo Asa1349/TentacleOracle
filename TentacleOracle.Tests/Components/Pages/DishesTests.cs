@@ -81,6 +81,39 @@ public sealed class DishesTests
         }
     }
 
+    [TestCaseSource(typeof(DishRatingCases), nameof(DishRatingCases.HealthRatingRingAngles))]
+    public void HealthRating_RendersGradientRingAndPercentageTooltip(int rating, int expectedAngle)
+    {
+        using var context = new TestContext();
+        var cut = RenderDishes(context, new Dish { Name = "Rated dish", HealthRating = rating });
+        var ring = cut.Find(".dish-health-rating");
+        var style = ring.GetAttribute("style");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(style, Does.Contain($"--health-rating-progress: {rating}%;"));
+            Assert.That(style, Does.Contain($"--health-rating-angle: {expectedAngle}deg;"));
+            Assert.That(ring.GetAttribute("aria-label"), Is.EqualTo($"Health rating {rating}%"));
+            Assert.That(cut.FindComponents<MudTooltip>().Any(tooltip => tooltip.Instance.Text == $"{rating}%"),
+                Is.True);
+        }
+    }
+
+    [Test]
+    public void HealthRating_UsesDeterministicDummyValueWhenUnset()
+    {
+        using var context = new TestContext();
+        var cut = RenderDishes(context, new Dish { Id = 1, Name = "Unrated dish" });
+        var ring = cut.Find(".dish-health-rating");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ring.GetAttribute("style"), Does.Contain("--health-rating-progress: 37%;"));
+            Assert.That(ring.GetAttribute("aria-label"), Is.EqualTo("Health rating 37%"));
+            Assert.That(cut.FindComponents<MudTooltip>().Any(tooltip => tooltip.Instance.Text == "37%"), Is.True);
+        }
+    }
+
     [Test]
     public void NutritionTags_RendersSelectedTagsAsBadges()
     {
@@ -113,7 +146,8 @@ public sealed class DishesTests
                 { "Name", "Diet", "Category", "Nutrition tags", "kcal/Serving", "Effort", "Rating", "Health rating" }));
             Assert.That(row.QuerySelectorAll("td:nth-child(2) .text-badge").Select(badge => badge.TextContent),
                 Is.EqualTo(new[] { "Vegan", "Keto" }));
-            Assert.That(row.QuerySelector("td:last-child")?.TextContent, Is.EqualTo("8"));
+            Assert.That(row.QuerySelector("td:last-child .dish-health-rating")?.GetAttribute("aria-label"),
+                Is.EqualTo("Health rating 8%"));
         }
     }
 

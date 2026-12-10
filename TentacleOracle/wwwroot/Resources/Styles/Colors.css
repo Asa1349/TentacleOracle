@@ -10,6 +10,13 @@
     --color-surface-alt: #2a353e;
     --color-error: #ffb4ab;
 
+    /* Health rating gradient */
+    --color-health-rating-red: #ff4d5e;
+    --color-health-rating-orange: #ff8c1a;
+    --color-health-rating-yellow: #ffe14a;
+    --color-health-rating-light-green: #8be28b;
+    --color-health-rating-dark-green: #00b85a;
+
     /* Base colors */
     --color-black: #000;
     --color-white: #fff;
