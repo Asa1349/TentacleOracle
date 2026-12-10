@@ -21,11 +21,15 @@ public partial class DishDialog : LifetimeComponentBase
     private EditContext _editContext = null!;
     private string? _error;
     private DishInput _model = new();
+    private string[]? _ratingNames;
+    private string? _ratingSettingsError;
     private bool _saving;
 
     [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
 
     [Inject] private IDishService DishService { get; set; } = null!;
+
+    [Inject] private ISettingsService SettingsService { get; set; } = null!;
 
     [Inject] private ILogger<DishDialog> Logger { get; set; } = null!;
 
@@ -39,9 +43,25 @@ public partial class DishDialog : LifetimeComponentBase
         ? $"{stars:0} ★ – {rating.GetDisplayName()}"
         : rating.GetDisplayName();
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         Reset();
+        try
+        {
+            var settings = await SettingsService.GetSettingsAsync(LifetimeToken);
+            if (IsDisposed) return;
+            _ratingNames = settings.RatingNames.Take(settings.RatingFieldCount).ToArray();
+            EnsureVisibleRatingSlots();
+        }
+        catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            if (IsDisposed) return;
+            Logger.LogError(exception, "Could not load dish rating settings.");
+            _ratingSettingsError = "Rating settings could not be loaded. Please reopen the dialog.";
+        }
     }
 
     private Task<IEnumerable<string>> SearchCategoriesAsync(string? searchText, CancellationToken cancellationToken)
@@ -64,12 +84,18 @@ public partial class DishDialog : LifetimeComponentBase
                 Category = dish.Category,
                 Kcal = dish.Kcal,
                 Effort = (DishEffort)dish.Effort,
-                RatingA = (DishRating)dish.RatingA,
-                RatingR = (DishRating)dish.RatingR
+                Ratings = dish.Ratings.Select(rating => (DishRating)rating).ToList()
             }
             : new DishInput();
+        EnsureVisibleRatingSlots();
         _editContext = new EditContext(_model);
         _error = null;
+    }
+
+    private void EnsureVisibleRatingSlots()
+    {
+        while (_model.Ratings.Count < (_ratingNames?.Length ?? 0))
+            _model.Ratings.Add(DishRating.None);
     }
 
     private void Cancel()
@@ -79,7 +105,7 @@ public partial class DishDialog : LifetimeComponentBase
 
     private async Task SaveAsync()
     {
-        if (IsDisposed || _saving) return;
+        if (IsDisposed || _saving || _ratingNames is null) return;
         _saving = true;
         _error = null;
 
@@ -102,8 +128,7 @@ public partial class DishDialog : LifetimeComponentBase
         Category = _model.Category.Trim(),
         Kcal = _model.Kcal,
         Effort = (int)_model.Effort,
-        RatingA = (int)_model.RatingA,
-        RatingR = (int)_model.RatingR
+        Ratings = _model.Ratings.Select(rating => (int)rating).ToArray()
     };
 
     private async Task<bool> TrySaveDishAsync(Dish dish)
@@ -142,8 +167,6 @@ public partial class DishDialog : LifetimeComponentBase
 
         [EnumDataType(typeof(DishEffort))] public DishEffort Effort { get; set; }
 
-        [EnumDataType(typeof(DishRating))] public DishRating RatingA { get; set; }
-
-        [EnumDataType(typeof(DishRating))] public DishRating RatingR { get; set; }
+        public List<DishRating> Ratings { get; init; } = [];
     }
 }

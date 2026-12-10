@@ -25,14 +25,15 @@
                 <td>@dish.Kcal</td>
                 <td>@dish.Effort</td>
                 <td>
-                    @if (dish.GetAverageStarRating() is { } stars)
+                    @if (GetDishStarRating(dish) is { } stars)
                     {
                         const int maxRatingStars = DishRatingCalculator.MaxRatingStars;
-                        var ratingLabel = $"{stars:0.#} out of {maxRatingStars} stars";
+                        var displayStars = Math.Round(stars * 2, MidpointRounding.AwayFromZero) / 2;
+                        var ratingLabel = $"{stars:0.##} out of {maxRatingStars} stars";
                         <span class="dish-rating-stars" role="img" aria-label="@ratingLabel" title="@ratingLabel">
                             @for (var star = 1; star <= maxRatingStars; star++)
                             {
-                                var icon = (stars - star) switch
+                                var icon = (displayStars - star) switch
                                 {
                                     >= 0 => Icons.Material.Filled.Star,
                                     >= -0.5 => Icons.Material.Filled.StarHalf,

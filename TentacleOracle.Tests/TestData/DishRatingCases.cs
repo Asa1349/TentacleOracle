@@ -25,4 +25,12 @@ public static class DishRatingCases
         new(5, 5, 5d),
         new(1, 5, 3d)
     ];
+
+    public static IEnumerable<TestCaseData> StarIcons =>
+    [
+        new(0, 0, 0, 0, 0),
+        new(1, 0, 5, 0, 0),
+        new(2, 3, 3, 1, 1),
+        new(5, 5, 1, 0, 4)
+    ];
 }

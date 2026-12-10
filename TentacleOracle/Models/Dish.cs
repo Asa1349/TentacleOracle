@@ -12,6 +12,5 @@ public class Dish
 
     public int Kcal { get; init; }
     public int Effort { get; init; }
-    public int RatingA { get; init; }
-    public int RatingR { get; init; }
+    public int[] Ratings { get; init; } = [];
 }

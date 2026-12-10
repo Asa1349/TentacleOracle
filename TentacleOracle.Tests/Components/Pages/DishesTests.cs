@@ -35,20 +35,17 @@ public sealed class DishesTests
         }
     }
 
-    [TestCase(0, 0, 0, 0, 0)]
-    [TestCase(1, 0, 5, 0, 0)]
-    [TestCase(2, 3, 3, 1, 1)]
-    [TestCase(5, 5, 1, 0, 4)]
-    public void Rating_RendersExpectedStars(int ratingA, int ratingR, int full, int half, int empty)
+    [TestCaseSource(typeof(DishRatingCases), nameof(DishRatingCases.StarIcons))]
+    public void Rating_RendersExpectedStars(int ratingA, int ratingB, int full, int half, int empty)
     {
         using var context = new TestContext();
-        var cut = RenderDishes(context, DishFactory.Create(ratingA: ratingA, ratingR: ratingR));
+        var cut = RenderDishes(context, DishFactory.Create(ratings: [ratingA, ratingB]));
         var expectedIcons = Enumerable.Repeat(Icons.Material.Filled.Star, full)
             .Concat(Enumerable.Repeat(Icons.Material.Filled.StarHalf, half))
             .Concat(Enumerable.Repeat(Icons.Material.Filled.StarBorder, empty));
 
         Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon), Is.EqualTo(expectedIcons));
-        if (ratingA == 0 && ratingR == 0)
+        if (ratingA == 0 && ratingB == 0)
             Assert.That(cut.Find("tbody [aria-label='Not rated']").TextContent, Is.EqualTo("-"));
     }
 
@@ -61,6 +58,8 @@ public sealed class DishesTests
             .ReturnsAsync(dishes.ToList());
         settingsService.Setup(service => service.GetMealCountAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(AppSettings.DefaultMealCount);
+        settingsService.Setup(service => service.GetSettingsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AppSettings());
         generator.Setup(service => service.Generate(It.IsAny<IReadOnlyList<Dish>>(), It.IsAny<int>()))
             .Returns((IReadOnlyList<Dish> availableDishes, int count) => availableDishes.Take(count).ToArray());
 
@@ -68,6 +67,7 @@ public sealed class DishesTests
         context.Services.AddMudServices();
         context.Services.AddSingleton(new DishStateService());
         context.Services.AddSingleton(new NavigationStateService());
+        context.Services.AddSingleton(settingsService.Object);
         context.Services.AddSingleton(new MealPlanService(dishService.Object, settingsService.Object,
             generator.Object));
         context.Services.AddSingleton(Mock.Of<IDialogService>());

@@ -6,6 +6,7 @@ using TentacleOracle.Components.Controls;
 using TentacleOracle.Components.Shared;
 using TentacleOracle.Enums;
 using TentacleOracle.Extensions;
+using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
 
@@ -13,24 +14,34 @@ namespace TentacleOracle.Components.Pages;
 
 public partial class Dishes : BasePageWithControlsComponent<DishesControls>
 {
-    private static readonly IReadOnlyList<SortableColumnDefinition<Dish>> DishColumns =
-    [
-        new() { HeaderText = "Name", SortKeySelector = dish => dish.Name },
-        new() { HeaderText = "Category", SortKeySelector = dish => dish.Category },
-        new() { HeaderText = "kcal/Serving", SortKeySelector = dish => dish.Kcal },
-        new() { HeaderText = "Effort", SortKeySelector = dish => dish.Effort },
-        new() { HeaderText = "Rating", SortKeySelector = dish => dish.GetAverageStarRating() }
-    ];
-
     private bool _dishesLoaded;
     private string? _loadError;
     private bool _mealPlanBusy;
     private string? _mealPlanError;
+
+    private int _ratingFieldCount = AppSettings.DefaultRatingFieldCount;
     private int? _selectedMealPlanEntryId;
+
+    public Dishes()
+    {
+        DishColumns =
+        [
+            new SortableColumnDefinition<Dish> { HeaderText = "Name", SortKeySelector = dish => dish.Name },
+            new SortableColumnDefinition<Dish> { HeaderText = "Category", SortKeySelector = dish => dish.Category },
+            new SortableColumnDefinition<Dish> { HeaderText = "kcal/Serving", SortKeySelector = dish => dish.Kcal },
+            new SortableColumnDefinition<Dish> { HeaderText = "Effort", SortKeySelector = dish => dish.Effort },
+            new SortableColumnDefinition<Dish>
+                { HeaderText = "Rating", SortKeySelector = dish => GetDishStarRating(dish) }
+        ];
+    }
+
+    private IReadOnlyList<SortableColumnDefinition<Dish>> DishColumns { get; }
 
     [Inject] protected DishStateService DishStateService { get; set; } = null!;
 
     [Inject] private MealPlanService MealPlan { get; set; } = null!;
+
+    [Inject] private ISettingsService SettingsService { get; set; } = null!;
 
     [Inject] private IDialogService DialogService { get; set; } = null!;
 
@@ -48,6 +59,8 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
     private string? SelectedGeneratedDishElementId => _selectedMealPlanEntryId is { } id
         ? $"generated-dish-{id}"
         : null;
+
+    private double? GetDishStarRating(Dish dish) => dish.GetAverageStarRating(_ratingFieldCount);
 
     private string GetDishRowClass(Dish dish) =>
         dish.Id == DishStateService.SelectedDish?.Id ? "selected" : string.Empty;
@@ -149,7 +162,9 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
         try
         {
             await MealPlan.LoadAsync(LifetimeToken);
+            var settings = await SettingsService.GetSettingsAsync(LifetimeToken);
             if (IsDisposed) return;
+            _ratingFieldCount = settings.RatingFieldCount;
             _dishesLoaded = true;
         }
         catch (OperationCanceledException) when (LifetimeToken.IsCancellationRequested)

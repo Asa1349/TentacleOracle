@@ -204,16 +204,11 @@ public partial class RecipeDialog : LifetimeComponentBase
         {
             foreach (var file in args.GetMultipleFiles(remainingSlots))
             {
-                var extension = Path.GetExtension(file.Name.Replace('\\', '/')).ToLowerInvariant();
-                if (file.Size == 0 || file.Size > LocalRecipeImageStorage.MaxFileSizeBytes)
+                var fileName = Path.GetFileName(file.Name.Replace('\\', '/'));
+                var extension = Path.GetExtension(fileName).ToLowerInvariant();
+                if (GetImageUploadValidationError(file.Size, extension) is { } validationError)
                 {
-                    _error = "Pictures must be between 1 byte and 10 MB.";
-                    break;
-                }
-
-                if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
-                {
-                    _error = "Please select JPG, PNG, or WebP pictures.";
+                    _error = validationError;
                     break;
                 }
 
@@ -233,7 +228,7 @@ public partial class RecipeDialog : LifetimeComponentBase
                 version.Images.Add(new RecipeVersionImage
                 {
                     StorageKey = storageKey,
-                    FileName = Path.GetFileName(file.Name.Replace('\\', '/')),
+                    FileName = fileName,
                     Extension = extension,
                     SizeBytes = file.Size
                 });
@@ -265,6 +260,16 @@ public partial class RecipeDialog : LifetimeComponentBase
         // Keep the existing EditContext to preserve dialog scroll position.
     }
 
+    private static string? GetImageUploadValidationError(long fileSize, string extension)
+    {
+        if (fileSize <= 0 || fileSize > LocalRecipeImageStorage.MaxFileSizeBytes)
+            return "Pictures must be between 1 byte and 10 MB.";
+
+        return extension is ".jpg" or ".jpeg" or ".png" or ".webp"
+            ? null
+            : "Please select JPG, PNG, or WebP pictures.";
+    }
+
     private static bool IsValidImage(string extension, ReadOnlySpan<byte> bytes) => extension switch
     {
         ".jpg" or ".jpeg" => bytes.Length >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff,
@@ -278,15 +283,9 @@ public partial class RecipeDialog : LifetimeComponentBase
     {
         if (IsDisposed || _saving) return;
         var file = args.File;
-        if (!string.Equals(Path.GetExtension(file.Name), ".pdf", StringComparison.OrdinalIgnoreCase))
+        if (GetPdfUploadValidationError(file.Size, Path.GetExtension(file.Name)) is { } validationError)
         {
-            _error = "Please select a PDF file.";
-            return;
-        }
-
-        if (file.Size == 0 || file.Size > LocalRecipePdfStorage.MaxFileSizeBytes)
-        {
-            _error = "PDF files must be between 1 byte and 20 MB.";
+            _error = validationError;
             return;
         }
 
@@ -331,6 +330,16 @@ public partial class RecipeDialog : LifetimeComponentBase
         {
             if (!IsDisposed) _saving = false;
         }
+    }
+
+    private static string? GetPdfUploadValidationError(long fileSize, string extension)
+    {
+        if (!string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase))
+            return "Please select a PDF file.";
+
+        return fileSize <= 0 || fileSize > LocalRecipePdfStorage.MaxFileSizeBytes
+            ? "PDF files must be between 1 byte and 20 MB."
+            : null;
     }
 
     private async Task CancelAsync()
@@ -426,71 +435,55 @@ public partial class RecipeDialog : LifetimeComponentBase
         var options = GetRecipeKcalOptions(recipe);
         if (options.Count == 0) return true;
 
-        var selectedOption = options.Count == 1 ? options[0] : null;
+        var canSelectSource = options.Count > 1;
+        var selectedOption = canSelectSource ? null : options[0];
 
         while (!IsDisposed)
         {
-            if (selectedOption is null)
-            {
-                var preSelectionAction = await ShowKcalDecisionAsync(linkedDish, null,
-                    canSelectSource: options.Count > 1,
-                    confirmDisabled: true);
-                switch (preSelectionAction)
-                {
-                    case KcalDecisionAction.Cancel:
-                        return false;
-                    case KcalDecisionAction.KeepSeparate:
-                        return true;
-                    case KcalDecisionAction.SelectFromVersion:
-                        selectedOption = await SelectKcalSourceAsync(options);
-                        continue;
-                    case KcalDecisionAction.OverwriteDish:
-                    default:
-                        continue;
-                }
-            }
+            var conflict = selectedOption is null
+                ? null
+                : await RecipeDishCaloriesSyncService.GetConflictAsync(dishId, selectedOption.Kcal, LifetimeToken);
+            if (selectedOption is not null && conflict is null) return true;
 
-            var conflict = await RecipeDishCaloriesSyncService.GetConflictAsync(recipe.DishId, selectedOption.Kcal,
-                LifetimeToken);
-            if (conflict is null) return true;
-
-            var action = await ShowKcalDecisionAsync(linkedDish, selectedOption, canSelectSource: options.Count > 1,
-                confirmDisabled: false);
-
+            var action = await ShowKcalDecisionAsync(linkedDish, selectedOption, canSelectSource,
+                confirmDisabled: conflict is null);
             switch (action)
             {
-                case KcalDecisionAction.Cancel:
-                    return false;
                 case KcalDecisionAction.KeepSeparate:
                     return true;
                 case KcalDecisionAction.SelectFromVersion:
                     selectedOption = await SelectKcalSourceAsync(options);
                     continue;
-                case KcalDecisionAction.OverwriteDish:
-                    var dishWasUpdated = await RecipeDishCaloriesSyncService.ApplyDecisionAsync(conflict, true,
-                        LifetimeToken);
-                    if (!dishWasUpdated) return true;
-
-                    var updatedDish = new Dish
-                    {
-                        Id = linkedDish.Id,
-                        Name = linkedDish.Name,
-                        Category = linkedDish.Category,
-                        Kcal = conflict.RecipeKcal,
-                        Effort = linkedDish.Effort,
-                        RatingA = linkedDish.RatingA,
-                        RatingR = linkedDish.RatingR
-                    };
-                    var dishIndex = _dishes.FindIndex(dish => dish.Id == updatedDish.Id);
-                    if (dishIndex >= 0) _dishes[dishIndex] = updatedDish;
-                    DishStateService.NotifyDishUpdated(updatedDish);
+                case KcalDecisionAction.OverwriteDish when conflict is not null:
+                    await ApplyDishKcalOverwriteAsync(linkedDish, conflict);
                     return true;
+                case KcalDecisionAction.OverwriteDish:
+                    continue;
                 default:
                     return false;
             }
         }
 
         return false;
+    }
+
+    private async Task ApplyDishKcalOverwriteAsync(Dish linkedDish, RecipeKcalConflict conflict)
+    {
+        if (!await RecipeDishCaloriesSyncService.ApplyDecisionAsync(conflict, overwriteDishKcal: true, LifetimeToken))
+            return;
+
+        var updatedDish = new Dish
+        {
+            Id = linkedDish.Id,
+            Name = linkedDish.Name,
+            Category = linkedDish.Category,
+            Kcal = conflict.RecipeKcal,
+            Effort = linkedDish.Effort,
+            Ratings = linkedDish.Ratings
+        };
+        var dishIndex = _dishes.FindIndex(dish => dish.Id == updatedDish.Id);
+        if (dishIndex >= 0) _dishes[dishIndex] = updatedDish;
+        DishStateService.NotifyDishUpdated(updatedDish);
     }
 
     private static List<RecipeKcalOption> GetRecipeKcalOptions(Recipe recipe) => recipe.Versions
@@ -599,6 +592,7 @@ public partial class RecipeDialog : LifetimeComponentBase
         _ = CleanupPendingPdfsAsync();
         _ = CleanupPendingImagesAsync();
         base.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     private enum KcalDecisionAction

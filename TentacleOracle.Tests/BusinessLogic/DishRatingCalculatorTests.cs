@@ -12,9 +12,9 @@ public sealed class DishRatingCalculatorTests
         Assert.That(rating.GetStarRating(), Is.EqualTo(expected));
 
     [TestCaseSource(typeof(DishRatingCases), nameof(DishRatingCases.AverageRatings))]
-    public void GetAverageRating_IgnoresUnratedValues(int ratingA, int ratingR, double? expected)
+    public void GetAverageRating_IgnoresUnratedValues(int ratingA, int ratingB, double? expected)
     {
-        var dish = DishFactory.Create(ratingA: ratingA, ratingR: ratingR);
+        var dish = DishFactory.Create(ratings: [ratingA, ratingB]);
 
         Assert.That(dish.GetAverageRating(), Is.EqualTo(expected));
     }

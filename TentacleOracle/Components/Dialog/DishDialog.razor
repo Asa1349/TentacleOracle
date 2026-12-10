@@ -68,50 +68,44 @@
                         </div>
                     </div>
                     <div class="ratings-column">
-                        <div class="form-field">
-                            <label id="dish-rating-alex-label">Rating A</label>
-                            <MudSelect T="DishRating" InputId="dish-rating-alex" @bind-Value="_model.RatingA"
-                                       aria-labelledby="dish-rating-alex-label"
-                                       ToStringFunc="@FormatRatingOption"
-                                       For="@(() => _model.RatingA)" Class="dish-dropdown"
-                                       PopoverClass="dish-dropdown-popover" Underline="false" Margin="Margin.Dense"
-                                       OpenIcon="@Icons.Material.Filled.ExpandMore"
-                                       CloseIcon="@Icons.Material.Filled.ExpandMore"
-                                       Disabled="@_saving" Dense="true">
-                                @foreach (var value in RatingOptions)
-                                {
-                                    <MudSelectItem Value="@value">@FormatRatingOption(value)</MudSelectItem>
-                                }
-                            </MudSelect>
-                            <ValidationMessage For="@(() => _model.RatingA)"/>
-                        </div>
-                        <div class="form-field">
-                            <label id="dish-rating-rainer-label">Rating B</label>
-                            <MudSelect T="DishRating" InputId="dish-rating-rainer" @bind-Value="_model.RatingR"
-                                       aria-labelledby="dish-rating-rainer-label"
-                                       ToStringFunc="@FormatRatingOption"
-                                       For="@(() => _model.RatingR)" Class="dish-dropdown"
-                                       PopoverClass="dish-dropdown-popover" Underline="false" Margin="Margin.Dense"
-                                       OpenIcon="@Icons.Material.Filled.ExpandMore"
-                                       CloseIcon="@Icons.Material.Filled.ExpandMore"
-                                       Disabled="@_saving" Dense="true">
-                                @foreach (var value in RatingOptions)
-                                {
-                                    <MudSelectItem Value="@value">@FormatRatingOption(value)</MudSelectItem>
-                                }
-                            </MudSelect>
-                            <ValidationMessage For="@(() => _model.RatingR)"/>
-                        </div>
+                        @if (_ratingNames is not null)
+                        {
+                            @for (var index = 0; index < _ratingNames.Length; index++)
+                            {
+                                var slot = index;
+                                var inputId = $"dish-rating-{slot + 1}";
+                                var labelId = $"{inputId}-label";
+                                <div class="form-field" @key="slot">
+                                    <label id="@labelId">@_ratingNames[slot]</label>
+                                    <MudSelect T="DishRating" InputId="@inputId" @bind-Value="_model.Ratings[slot]"
+                                               aria-labelledby="@labelId" ToStringFunc="@FormatRatingOption"
+                                               Class="dish-dropdown" PopoverClass="dish-dropdown-popover"
+                                               Underline="false" Margin="Margin.Dense" Dense="true" Disabled="@_saving"
+                                               OpenIcon="@Icons.Material.Filled.ExpandMore"
+                                               CloseIcon="@Icons.Material.Filled.ExpandMore">
+                                        @foreach (var value in RatingOptions)
+                                        {
+                                            <MudSelectItem Value="@value">@FormatRatingOption(value)</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </div>
+                            }
+                        }
+                        else if (_ratingSettingsError is null)
+                        {
+                            <p role="status">Loading rating fields…</p>
+                        }
                     </div>
                     <div class="dialog-actions">
-                        <button type="submit" class="styled-button">@(_saving ? "Saving…" : "Save")</button>
+                        <button type="submit" class="styled-button"
+                                disabled="@(_ratingNames is null || _saving)">@(_saving ? "Saving…" : "Save")</button>
                         <button type="button" class="styled-button"
                                 @onclick="Reset">@(IsEditing ? "Reset" : "Clear")</button>
                     </div>
                 </fieldset>
-                @if (_error != null)
+                @if ((_ratingSettingsError ?? _error) is { } error)
                 {
-                    <p class="save-error" role="alert">@_error</p>
+                    <p class="save-error" role="alert">@error</p>
                 }
             </EditForm>
         </div>
