@@ -74,6 +74,30 @@ public sealed class DishesTests
             Is.EqualTo(new[] { "Low Carb", "High Protein" }));
     }
 
+    [Test]
+    public void DietAndHealthRating_RenderInRequestedColumns()
+    {
+        using var context = new TestContext();
+        var dish = new Dish
+        {
+            Name = "Keto dish",
+            DietType = [DietType.Vegan, DietType.Keto],
+            HealthRating = 8
+        };
+        var cut = RenderDishes(context, dish);
+        var headers = cut.FindAll("thead th").Select(header => header.TextContent.Trim());
+        var row = cut.Find("tbody tr");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(headers, Is.EqualTo(new[]
+                { "Name", "Diet", "Category", "Nutrition tags", "kcal/Serving", "Effort", "Rating", "Health rating" }));
+            Assert.That(row.QuerySelectorAll("td:nth-child(2) .text-badge").Select(badge => badge.TextContent),
+                Is.EqualTo(new[] { "Vegan", "Keto" }));
+            Assert.That(row.QuerySelector("td:last-child")?.TextContent, Is.EqualTo("8"));
+        }
+    }
+
     private static IRenderedComponent<Dishes> RenderDishes(TestContext context, params Dish[] dishes) =>
         RenderDishes(context, [true, true, false, false], dishes);
 

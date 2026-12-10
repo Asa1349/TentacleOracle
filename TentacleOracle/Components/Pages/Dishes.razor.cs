@@ -27,6 +27,11 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
         DishColumns =
         [
             new SortableColumnDefinition<Dish> { HeaderText = "Name", SortKeySelector = dish => dish.Name },
+            new SortableColumnDefinition<Dish>
+            {
+                HeaderText = "Diet",
+                SortKeySelector = dish => string.Join(", ", dish.DietType.Select(type => type.GetDisplayName()))
+            },
             new SortableColumnDefinition<Dish> { HeaderText = "Category", SortKeySelector = dish => dish.Category },
             new SortableColumnDefinition<Dish>
             {
@@ -36,7 +41,9 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
             new SortableColumnDefinition<Dish> { HeaderText = "kcal/Serving", SortKeySelector = dish => dish.Kcal },
             new SortableColumnDefinition<Dish> { HeaderText = "Effort", SortKeySelector = dish => dish.Effort },
             new SortableColumnDefinition<Dish>
-                { HeaderText = "Rating", SortKeySelector = dish => GetDishStarRating(dish) }
+                { HeaderText = "Rating", SortKeySelector = dish => GetDishStarRating(dish) },
+            new SortableColumnDefinition<Dish>
+                { HeaderText = "Health rating", SortKeySelector = dish => dish.HealthRating }
         ];
     }
 

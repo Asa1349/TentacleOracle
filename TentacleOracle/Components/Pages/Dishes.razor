@@ -22,6 +22,14 @@
             <EmptyContent>No entries were found!</EmptyContent>
             <RowTemplate Context="dish">
                 <td>@dish.Name</td>
+                <td>
+                    <div class="dish-tag-list" aria-label="Diet">
+                        @foreach (var dietType in dish.DietType)
+                        {
+                            <span class="text-badge">@dietType.GetDisplayName()</span>
+                        }
+                    </div>
+                </td>
                 <td>@dish.Category</td>
                 <td>
                     <div class="dish-tag-list" aria-label="Nutrition tags">
@@ -57,6 +65,7 @@
                         <span role="img" aria-label="Not rated">-</span>
                     }
                 </td>
+                <td>@(dish.HealthRating?.ToString() ?? "-")</td>
             </RowTemplate>
         </SortableTable>
     </div>

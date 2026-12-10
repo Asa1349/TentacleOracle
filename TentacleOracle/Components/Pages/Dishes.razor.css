@@ -20,8 +20,8 @@
     table-layout: fixed;
 }
 
-.dishes-page ::deep table.content th:nth-child(3),
-.dishes-page ::deep table.content td:nth-child(3) {
+.dishes-page ::deep table.content th:nth-child(4),
+.dishes-page ::deep table.content td:nth-child(4) {
     width: 240px;
 }
 
