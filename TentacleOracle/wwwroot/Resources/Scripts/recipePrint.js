@@ -30,7 +30,8 @@ window.tentacleOracle.printRecipeVersion = async function (data) {
         const images = [recipeEnd, pictures].flatMap((section) => section ? Array.from(section.querySelectorAll("img")) : []);
         await Promise.allSettled(images.map((image) => image.decode()));
         await printDocument.fonts.ready;
-        paginateRecipePrint(root, title, columns, [data.ingredients, data.instructions], recipeEnd, pictures);
+        const pages = paginateRecipePrint(root, title, columns, [data.ingredients, data.instructions], recipeEnd, pictures);
+        addRecipePrintFooters(pages, data.printedAt, data.includePageNumbers);
 
         printWindow.addEventListener("afterprint", cleanup, {once: true});
         printWindow.focus();
@@ -173,12 +174,25 @@ function paginateRecipePrint(root, title, columns, texts, recipeEnd, pictures) {
 
     if (pictures) addPage().appendChild(pictures);
 
-    if (pages.length > 1) {
-        pages.forEach((sheet, index) => {
+    return pages;
+}
+
+function addRecipePrintFooters(pages, printedAt, includePageNumbers) {
+    const showPageNumbers = includePageNumbers && pages.length > 1;
+    if (!printedAt && !showPageNumbers) return;
+
+    pages.forEach((sheet, index) => {
+        const printDocument = sheet.ownerDocument;
+        const footer = createRecipePrintElement(printDocument, "div", "recipe-print-page-footer");
+        if (printedAt) {
+            footer.appendChild(createRecipePrintElement(printDocument, "span", "recipe-print-date", `Printed: ${printedAt}`));
+        }
+        if (showPageNumbers) {
             const number = createRecipePrintElement(printDocument, "div", "recipe-print-page-number", `Page ${index + 1}/${pages.length}`);
-            sheet.appendChild(number);
-        });
-    }
+            footer.appendChild(number);
+        }
+        sheet.appendChild(footer);
+    });
 }
 
 function fitRecipePrintText(text, field, fits) {

@@ -1,6 +1,7 @@
 .dish-dialog .dialog-header,
 .recipe-dialog .dialog-header,
 .recipe-version-dialog .dialog-header,
+.recipe-print-options-header,
 .message-box .dialog-header {
     display: flex;
     align-items: center;
@@ -13,6 +14,7 @@
 .dish-dialog .dialog-header h2,
 .recipe-dialog .dialog-header h2,
 .recipe-version-dialog .dialog-header h2,
+.recipe-print-options-header h2,
 .message-box .dialog-header h2 {
     margin: 0;
     font-size: 1.1rem;

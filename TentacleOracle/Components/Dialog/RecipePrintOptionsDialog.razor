@@ -1,0 +1,91 @@
+@using TentacleOracle.Extensions
+@namespace TentacleOracle.Components.Dialog
+
+<MudDialog ContentClass="pa-0" Style="background: var(--color-background); color: var(--color-text-secondary);">
+    <DialogContent>
+        <header class="dialog-header recipe-print-options-header">
+            <h2>Print options</h2>
+            <button type="button" class="styled-button styled-button--icon" aria-label="Close dialog" @onclick="Cancel">
+                X
+            </button>
+        </header>
+
+        <div class="print-options">
+            <fieldset class="print-option-group">
+                <legend>Recipe data</legend>
+                @if (Version.Servings is { } servings)
+                {
+                    <label><input type="checkbox" @bind="_includeServings"/> Servings: @servings</label>
+                }
+                @if (Version.CaloriesPerServing is { } calories)
+                {
+                    <label><input type="checkbox" @bind="_includeCalories"/> Calories per
+                        serving: @calories kcal</label>
+                }
+                @if (Version.PreparationTimeMinutes is { } preparationTime)
+                {
+                    <label><input type="checkbox" @bind="_includePreparationTime"/> Preparation
+                        time: @preparationTime min</label>
+                }
+                @if (Version.Servings is null && Version.CaloriesPerServing is null && Version.PreparationTimeMinutes is null)
+                {
+                    <span>No recipe data available.</span>
+                }
+            </fieldset>
+
+            @if (_pictures.Length > 0)
+            {
+                <label class="print-cover-option">
+                    Cover image
+                    <select @bind="_coverIndex">
+                        <option value="">No cover image</option>
+                        @for (var index = 0; index < _pictures.Length; index++)
+                        {
+                            <option value="@index">@(index + 1). @_pictures[index].FileName</option>
+                        }
+                    </select>
+                </label>
+
+                <fieldset class="print-option-group">
+                    <legend>Additional pictures</legend>
+                    <div class="print-picture-grid">
+                        @for (var index = 0; index < _pictures.Length; index++)
+                        {
+                            var pictureIndex = index;
+                            var picture = _pictures[pictureIndex];
+                            var isCover = _coverIndex == pictureIndex;
+                            <label class="print-picture" @key="picture">
+                                <img src="@picture.GetRecipeImageUrl()" alt="" loading="lazy"/>
+                                <span class="print-picture-label">
+                                    <input type="checkbox" disabled="@isCover"
+                                           checked="@(!isCover && _additionalPictures.Contains(pictureIndex))"
+                                           @onchange="args => SetAdditionalPicture(pictureIndex, args.Value is true)"/>
+                                    <span class="print-picture-name"
+                                          title="@picture.FileName">@(pictureIndex + 1). @picture.FileName</span>
+                                </span>
+                                @if (isCover)
+                                {
+                                    <span class="print-picture-cover">Cover image</span>
+                                }
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+
+            <fieldset class="print-option-group">
+                <legend>Recipe footer</legend>
+                <label><input type="checkbox" @bind="_includePrintDate"/> Include the printing date</label>
+                <label><input type="checkbox" @bind="_includePageNumbers"/> Include page numbers on multi-page
+                    prints</label>
+            </fieldset>
+
+            <div class="dialog-actions print-options-actions">
+                <button type="button" class="styled-button" @onclick="Confirm">Print</button>
+                <button type="button" class="styled-button" @onclick="Cancel">Cancel</button>
+            </div>
+        </div>
+    </DialogContent>
+</MudDialog>
+
+

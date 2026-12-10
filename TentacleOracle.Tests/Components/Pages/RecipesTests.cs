@@ -103,8 +103,8 @@ public sealed class RecipesTests
                 Is.EqualTo(["Text", "Web", "PDF"]));
             Assert.That(cut.FindComponents<MudIcon>().Select(icon => icon.Instance.Icon),
                 Is.EqualTo([
-                    Icons.Material.Filled.Description, Icons.Material.Filled.Language,
-                    Icons.Material.Filled.PictureAsPdf
+                    Icons.Material.Outlined.Description, Icons.Material.Outlined.Language,
+                    Icons.Material.Outlined.PictureAsPdf
                 ]));
             Assert.That(cut.FindAll(".recipe-version-link").Select(link => link.GetAttribute("aria-label")),
                 Is.EqualTo(["Family version (Text)", "Chefkoch (Web)", "Scanned recipe (PDF)"]));

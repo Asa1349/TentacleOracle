@@ -15,6 +15,8 @@ public partial class RecipeVersionDialog
 
     [Inject] private IJSRuntime JsRuntime { get; set; } = null!;
 
+    [Inject] private IDialogService DialogService { get; set; } = null!;
+
     [Inject] private ILogger<RecipeVersionDialog> Logger { get; set; } = null!;
 
     [Parameter, EditorRequired] public string RecipeName { get; set; } = string.Empty;
@@ -35,20 +37,27 @@ public partial class RecipeVersionDialog
         _isPrinting = true;
         try
         {
-            var imageUrls = Version.Images
-                .Select(image =>
-                    $"/recipe-images/{Uri.EscapeDataString(image.StorageKey)}/{Uri.EscapeDataString(image.Extension)}")
-                .ToArray();
+            var parameters = new DialogParameters<RecipePrintOptionsDialog> { { dialog => dialog.Version, Version } };
+            var dialog = await DialogService.ShowAsync<RecipePrintOptionsDialog>("Print options", parameters,
+                new DialogOptions
+                    { NoHeader = true, FullWidth = true, MaxWidth = MaxWidth.Large, CloseOnEscapeKey = true });
+            if (await dialog.Result is not
+                { Canceled: false, Data: RecipePrintOptionsDialog.Selection selection }) return;
+
             var printData = new
             {
                 RecipeName = DishName ?? RecipeName,
                 Version.Ingredients,
                 Version.Instructions,
-                Version.Servings,
-                Version.CaloriesPerServing,
-                Version.PreparationTimeMinutes,
-                FirstImageUrl = imageUrls.FirstOrDefault(),
-                AdditionalImageUrls = imageUrls.Skip(1).ToArray()
+                selection.Servings,
+                selection.CaloriesPerServing,
+                selection.PreparationTimeMinutes,
+                selection.FirstImageUrl,
+                selection.AdditionalImageUrls,
+                selection.IncludePageNumbers,
+                PrintedAt = selection.IncludePrintDate
+                    ? DateTime.Now.ToString(GlobalConstants.PrintFooterDateTimeFormat, CultureInfo.CurrentCulture)
+                    : null
             };
 
             await JsRuntime.InvokeVoidAsync("tentacleOracle.printRecipeVersion", printData);

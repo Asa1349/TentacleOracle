@@ -1,3 +1,4 @@
+@using TentacleOracle.Extensions
 <MudDialog Style="background: var(--color-background); color: var(--color-text-secondary);" ContentClass="pa-0">
     <DialogContent>
         <article class="recipe-version-dialog" aria-labelledby="recipe-version-title">
@@ -45,9 +46,10 @@
                         <div class="recipe-version-picture-gallery">
                             @foreach (var image in Version.Images)
                             {
-                                <a href="@($"/recipe-images/{image.StorageKey}/{image.Extension}")"
+                                var imageUrl = image.GetRecipeImageUrl();
+                                <a href="@imageUrl"
                                    target="_blank" rel="noopener noreferrer">
-                                    <img src="@($"/recipe-images/{image.StorageKey}/{image.Extension}")"
+                                    <img src="@imageUrl"
                                          alt="@image.FileName" loading="lazy"/>
                                 </a>
                             }
@@ -61,6 +63,7 @@
                         <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
                     </div>
                     <button type="button" class="styled-button recipe-version-print-trigger"
+                            aria-haspopup="dialog"
                             disabled="@_isPrinting"
                             @onclick="PrintToPdfAsync">
                         @(_isPrinting ? "Preparing..." : "Print to PDF")

@@ -47,11 +47,17 @@ body {
     flex: none;
 }
 
-.recipe-print-page-number {
+.recipe-print-page-footer {
     position: absolute;
+    left: 0;
     right: 0;
     bottom: 0;
+    display: flex;
     font-size: 9pt;
+}
+
+.recipe-print-page-number {
+    margin-left: auto;
 }
 
 .recipe-print-title {
