@@ -7,6 +7,7 @@
     overflow-y: auto;
     align-items: center;
     margin-top: 32px;
+    margin-inline: auto;
     padding: 16px;
     background: var(--color-surface);
     border-radius: 8px;
