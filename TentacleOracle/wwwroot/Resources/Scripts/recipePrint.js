@@ -31,7 +31,8 @@ window.tentacleOracle.printRecipeVersion = async function (data) {
         await Promise.allSettled(images.map((image) => image.decode()));
         await printDocument.fonts.ready;
         const pages = paginateRecipePrint(root, title, columns, [data.ingredients, data.instructions], recipeEnd, pictures);
-        addRecipePrintFooters(pages, data.printedAt, data.includePageNumbers);
+        const printedAt = data.includePrintDate ? formatLocalPrintDate(new Date()) : null;
+        addRecipePrintFooters(pages, printedAt, data.includePageNumbers);
 
         printWindow.addEventListener("afterprint", cleanup, {once: true});
         printWindow.focus();
@@ -175,6 +176,15 @@ function paginateRecipePrint(root, title, columns, texts, recipeEnd, pictures) {
     if (pictures) addPage().appendChild(pictures);
 
     return pages;
+}
+
+function formatLocalPrintDate(date) {
+    const twoDigits = (value) => String(value).padStart(2, "0");
+    const day = twoDigits(date.getDate());
+    const month = twoDigits(date.getMonth() + 1);
+    const hours = twoDigits(date.getHours());
+    const minutes = twoDigits(date.getMinutes());
+    return `${day}.${month}.${date.getFullYear()} ${hours}:${minutes}`;
 }
 
 function addRecipePrintFooters(pages, printedAt, includePageNumbers) {

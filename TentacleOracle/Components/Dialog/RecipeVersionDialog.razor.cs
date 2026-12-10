@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MudBlazor;
 using TentacleOracle.Constants;
+using TentacleOracle.Enums;
+using TentacleOracle.Extensions;
 using TentacleOracle.Models;
 
 namespace TentacleOracle.Components.Dialog;
@@ -55,9 +57,7 @@ public partial class RecipeVersionDialog
                 selection.FirstImageUrl,
                 selection.AdditionalImageUrls,
                 selection.IncludePageNumbers,
-                PrintedAt = selection.IncludePrintDate
-                    ? DateTime.Now.ToString(GlobalConstants.PrintFooterDateTimeFormat, CultureInfo.CurrentCulture)
-                    : null
+                selection.IncludePrintDate
             };
 
             await JsRuntime.InvokeVoidAsync("tentacleOracle.printRecipeVersion", printData);
@@ -70,6 +70,8 @@ public partial class RecipeVersionDialog
         {
             Logger.LogError(exception, "Could not open browser print dialog for recipe version {VersionName}.",
                 Version.Name);
+            await DialogService.ShowMessageAsync(MessageBoxType.Error,
+                "The recipe print dialog could not be opened. Please try again.");
         }
         finally
         {

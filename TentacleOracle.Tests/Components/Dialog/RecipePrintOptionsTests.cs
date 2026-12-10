@@ -2,6 +2,7 @@ using System.Text.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using MudBlazor;
 using MudBlazor.Services;
 using TentacleOracle.Components.Dialog;
@@ -74,8 +75,36 @@ public sealed class RecipePrintOptionsTests
             Assert.That(data.GetProperty("FirstImageUrl").GetString(), Is.EqualTo("/recipe-images/second/jpg"));
             Assert.That(data.GetProperty("AdditionalImageUrls").EnumerateArray().Select(url => url.GetString()),
                 Is.EqualTo(new[] { "/recipe-images/first/png" }));
-            Assert.That(data.GetProperty("PrintedAt").GetString(), Is.Not.Empty);
+            Assert.That(data.GetProperty("IncludePrintDate").GetBoolean(), Is.True);
+            Assert.That(data.TryGetProperty("PrintedAt", out _), Is.False);
             Assert.That(data.GetProperty("IncludePageNumbers").GetBoolean(), Is.EqualTo(includePageNumbers));
         }
+    }
+
+    [Test]
+    public async Task Print_WhenBrowserThrows_ShowsErrorAndEnablesPrintAgain()
+    {
+        using var context = new TestContext();
+        context.Services.AddMudServices();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        context.JSInterop.SetupVoid(PrintFunction, _ => true).SetException(new JSException("Printer unavailable"));
+        var cut = context.RenderComponent<MudDialogProvider>();
+        var dialogs = context.Services.GetRequiredService<IDialogService>();
+        await cut.InvokeAsync(() => dialogs.ShowAsync<RecipeVersionDialog>("Recipe",
+            new DialogParameters<RecipeVersionDialog>
+            {
+                { dialog => dialog.RecipeName, "Soup" },
+                { dialog => dialog.Version, new RecipeVersion() }
+            }));
+
+        var clickPrint = cut.Find(".recipe-version-print-trigger").ClickAsync(new MouseEventArgs());
+        var confirmPrint = cut.WaitForElement(".print-options-actions button:first-child")
+            .ClickAsync(new MouseEventArgs());
+        Assert.That(cut.WaitForElement("#message-box-title").TextContent, Is.EqualTo("Error"));
+        Assert.That(cut.Find("#message-box-text").TextContent, Does.Contain("Please try again."));
+
+        await cut.Find(".message-box .dialog-actions button").ClickAsync(new MouseEventArgs());
+        await Task.WhenAll(clickPrint, confirmPrint);
+        Assert.That(cut.Find(".recipe-version-print-trigger").HasAttribute("disabled"), Is.False);
     }
 }
