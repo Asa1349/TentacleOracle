@@ -22,8 +22,8 @@
 
 .main-controls {
     flex: 1;
-    min-width: 300px;
-    max-width: 500px;
+    min-width: 280px;
+    max-width: 420px;
     background: var(--color-background);
     padding: 24px;
     overflow-y: auto;
