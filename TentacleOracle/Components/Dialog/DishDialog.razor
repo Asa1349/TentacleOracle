@@ -82,6 +82,22 @@
                                 }
                             </div>
                         </div>
+                        <div class="form-field">
+                            <span>Diet</span>
+                            <div class="nutrition-tag-options">
+                                @for (var index = 0; index < DietTypeOptions.Length; index++)
+                                {
+                                    var slot = index;
+                                    var dietType = DietTypeOptions[slot];
+                                    var inputId = $"dish-diet-type-{slot + 1}";
+                                    <label class="nutrition-tag-option" for="@inputId">
+                                        <InputCheckbox id="@inputId" @bind-Value="_model.DietTypesSelected[slot]"
+                                                       class="form-checkbox"/>
+                                        <span>@dietType.GetDisplayName()</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
                     </div>
                     <div class="ratings-column">
                         @if (_ratingNames is not null && _activeRatingSlots is not null)

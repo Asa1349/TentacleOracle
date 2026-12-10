@@ -19,6 +19,7 @@ public partial class DishDialog : LifetimeComponentBase
         .ToArray();
 
     private static readonly DishNutritionTag[] NutritionTagOptions = Enum.GetValues<DishNutritionTag>();
+    private static readonly DietType[] DietTypeOptions = Enum.GetValues<DietType>();
 
     private int[]? _activeRatingSlots;
 
@@ -96,6 +97,9 @@ public partial class DishDialog : LifetimeComponentBase
                 Ratings = dish.Ratings.Select(rating => (DishRating)rating).ToList(),
                 NutritionTagsSelected = NutritionTagOptions
                     .Select(tag => dish.NutritionTags.Contains(tag))
+                    .ToArray(),
+                DietTypesSelected = DietTypeOptions
+                    .Select(type => dish.DietType.Contains(type))
                     .ToArray()
             }
             : new DishInput();
@@ -143,6 +147,9 @@ public partial class DishDialog : LifetimeComponentBase
         Ratings = _model.Ratings.Select(rating => (int)rating).ToArray(),
         NutritionTags = NutritionTagOptions
             .Where((_, index) => _model.NutritionTagsSelected[index])
+            .ToArray(),
+        DietType = DietTypeOptions
+            .Where((_, index) => _model.DietTypesSelected[index])
             .ToArray()
     };
 
@@ -185,5 +192,7 @@ public partial class DishDialog : LifetimeComponentBase
         public List<DishRating> Ratings { get; init; } = [];
 
         public bool[] NutritionTagsSelected { get; init; } = new bool[Enum.GetValues<DishNutritionTag>().Length];
+
+        public bool[] DietTypesSelected { get; init; } = new bool[Enum.GetValues<DietType>().Length];
     }
 }
