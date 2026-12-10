@@ -67,6 +67,9 @@ namespace TentacleOracle.Migrations
                     b.Property<int>("Effort")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("HealthRating")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Kcal")
                         .HasColumnType("INTEGER");
 
