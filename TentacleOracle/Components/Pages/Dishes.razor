@@ -7,11 +7,19 @@
 @attribute [StreamRendering]
 
 <div class="dishes-page">
-    <h2>Dishes</h2>
+    <div class="dishes-header">
+        <h2>Dishes</h2>
+        <input class="dish-search-input"
+               type="search"
+               placeholder="Search..."
+               aria-label="Search"
+               @bind="_searchTerm"
+               @bind:event="oninput"/>
+    </div>
 
     <div class="table-container">
         <SortableTable TItem="Dish"
-                       Items="@(_dishesLoaded ? MealPlan.Dishes : null)"
+                       Items="@FilteredDishes"
                        Columns="@DishColumns"
                        HasError="@(_loadError is not null)"
                        RowClassSelector="@GetDishRowClass"

@@ -6,8 +6,37 @@
     min-height: 440px;
 }
 
-.dishes-page > h2 {
+.dishes-header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.dishes-header > h2 {
     margin: 0;
+}
+
+.dish-search-input {
+    width: min(240px, 100%);
+    min-width: 150px;
+    height: 34px;
+    margin-top: 6px;
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-surface-alt);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+}
+
+.dish-search-input::placeholder {
+    color: var(--color-text);
+}
+
+.dish-search-input:focus-visible {
+    outline: 1px solid var(--color-text);
+    outline-offset: 1px;
 }
 
 .dishes-page > .table-container {
