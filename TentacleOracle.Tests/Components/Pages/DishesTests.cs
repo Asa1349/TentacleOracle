@@ -143,7 +143,7 @@ public sealed class DishesTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(headers, Is.EqualTo(new[]
-                { "Name", "Diet", "Category", "Nutrition tags", "kcal/Serving", "Effort", "Rating", "Health rating" }));
+                { "Name", "Diet", "Category", "Nutrition tags", "kcal/Serving", "Effort", "Rating", "Health" }));
             Assert.That(row.QuerySelectorAll("td:nth-child(2) .text-badge").Select(badge => badge.TextContent),
                 Is.EqualTo(new[] { "Vegan", "Keto" }));
             Assert.That(row.QuerySelector("td:last-child .dish-health-rating")?.GetAttribute("aria-label"),

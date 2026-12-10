@@ -43,7 +43,7 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
             new SortableColumnDefinition<Dish>
                 { HeaderText = "Rating", SortKeySelector = dish => GetDishStarRating(dish) },
             new SortableColumnDefinition<Dish>
-                { HeaderText = "Health rating", SortKeySelector = dish => dish.HealthRating }
+                { HeaderText = "Health", SortKeySelector = dish => dish.HealthRating }
         ];
     }
 

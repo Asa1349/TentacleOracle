@@ -25,6 +25,11 @@
     width: 240px;
 }
 
+.dishes-page ::deep table.content th:nth-child(8),
+.dishes-page ::deep table.content td:nth-child(8) {
+    width: 88px;
+}
+
 .dish-rating-stars {
     display: inline-flex;
     vertical-align: middle;
