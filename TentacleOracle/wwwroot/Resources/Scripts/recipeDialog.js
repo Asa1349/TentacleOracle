@@ -83,48 +83,4 @@ window.tentacleOracle.autoSizeRecipeVersionTextareas = function () {
     groups.forEach((groupName) => resizeGroup(groupName));
 };
 
-window.tentacleOracle.printRecipeVersion = function (printedAt, recipeName) {
-    const body = document.body;
-    if (!body) {
-        window.print();
-        return;
-    }
 
-    const printClass = "printing-recipe-version";
-    const footerClass = "recipe-version-print-footer recipe-version-print-footer--detached";
-    const footer = document.createElement("div");
-    footer.className = footerClass;
-
-    const dateSpan = document.createElement("span");
-    dateSpan.className = "recipe-version-print-date";
-    dateSpan.textContent = "Printed: " + printedAt;
-
-    const nameSpan = document.createElement("span");
-    nameSpan.className = "recipe-version-print-name";
-    nameSpan.textContent = recipeName || "";
-
-    const pageSpan = document.createElement("span");
-    pageSpan.className = "recipe-version-print-page";
-
-    footer.appendChild(dateSpan);
-    footer.appendChild(nameSpan);
-    footer.appendChild(pageSpan);
-
-    const cleanup = function () {
-        body.classList.remove(printClass);
-        if (footer.parentNode) {
-            footer.parentNode.removeChild(footer);
-        }
-    };
-
-    body.appendChild(footer);
-    body.classList.add(printClass);
-    window.addEventListener("afterprint", cleanup, {once: true});
-
-    // Let the browser apply print-only styles before opening print preview.
-    requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-            window.print();
-        });
-    });
-};

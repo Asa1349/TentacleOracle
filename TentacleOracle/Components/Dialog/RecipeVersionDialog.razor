@@ -60,7 +60,7 @@
                         <span>Created: @FormatDate(Version.CreatedAt)</span>
                         <span>Last edited: @FormatDate(Version.LastEditedAt)</span>
                     </div>
-                    <button type="button" class="styled-button"
+                    <button type="button" class="styled-button recipe-version-print-trigger"
                             disabled="@_isPrinting"
                             @onclick="PrintToPdfAsync">
                         @(_isPrinting ? "Preparing..." : "Print to PDF")

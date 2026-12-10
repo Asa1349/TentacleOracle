@@ -9,5 +9,12 @@
     --color-text-secondary: #d0e2e8;
     --color-surface-alt: #2a353e;
     --color-error: #ffb4ab;
-}
 
+    /* Base colors */
+    --color-black: #000;
+    --color-white: #fff;
+
+    /* Print-specific color */
+    --color-print-text: var(--color-black);
+    --color-print-background: var(--color-white);
+}

@@ -35,10 +35,23 @@ public partial class RecipeVersionDialog
         _isPrinting = true;
         try
         {
-            var printedAt =
-                DateTime.Now.ToString(GlobalConstants.PrintFooterDateTimeFormat, CultureInfo.CurrentCulture);
-            var recipeDisplayName = DishName ?? RecipeName;
-            await JsRuntime.InvokeVoidAsync("tentacleOracle.printRecipeVersion", printedAt, recipeDisplayName);
+            var imageUrls = Version.Images
+                .Select(image =>
+                    $"/recipe-images/{Uri.EscapeDataString(image.StorageKey)}/{Uri.EscapeDataString(image.Extension)}")
+                .ToArray();
+            var printData = new
+            {
+                RecipeName = DishName ?? RecipeName,
+                Version.Ingredients,
+                Version.Instructions,
+                Version.Servings,
+                Version.CaloriesPerServing,
+                Version.PreparationTimeMinutes,
+                FirstImageUrl = imageUrls.FirstOrDefault(),
+                AdditionalImageUrls = imageUrls.Skip(1).ToArray()
+            };
+
+            await JsRuntime.InvokeVoidAsync("tentacleOracle.printRecipeVersion", printData);
         }
         catch (JSDisconnectedException)
         {
