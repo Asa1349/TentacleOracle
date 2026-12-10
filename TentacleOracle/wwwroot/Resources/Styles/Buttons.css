@@ -95,3 +95,37 @@
     cursor: not-allowed;
     opacity: 0.7;
 }
+
+/* ========================
+   Title Bar Button
+======================== */
+.title-bar-button {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: 30px;
+    min-block-size: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.title-bar-button:enabled:hover {
+    color: var(--color-accent);
+}
+
+.title-bar-button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.title-bar-button:disabled {
+    color: var(--color-text);
+    cursor: not-allowed;
+}

@@ -8,7 +8,7 @@
         <div class="dish-dialog recipe-dialog" aria-labelledby="recipe-dialog-title">
             <header class="dialog-header">
                 <h2 id="recipe-dialog-title">@(IsEditing ? "Edit Recipe" : "Add Recipe")</h2>
-                <button type="button" class="styled-button styled-button--icon" aria-label="Close dialog"
+                <button type="button" class="title-bar-button" aria-label="Close dialog"
                         @onclick="CancelAsync" disabled="@_saving">X
                 </button>
             </header>
