@@ -9,12 +9,17 @@
 <div class="dishes-page">
     <div class="page-table-header">
         <h2>Dishes</h2>
-        <input class="table-search-input"
-               type="search"
-               placeholder="Search..."
-               aria-label="Search"
-               @bind="_searchTerm"
-               @bind:event="oninput"/>
+        <div class="table-search-actions">
+            <input class="table-search-input"
+                   type="search"
+                   placeholder="Search..."
+                   aria-label="Search"
+                   @bind="_searchTerm"
+                   @bind:event="oninput"/>
+            <button type="button" class="styled-button styled-button--icon" aria-label="Filter options">
+                <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small"/>
+            </button>
+        </div>
     </div>
 
     <div class="table-container">
