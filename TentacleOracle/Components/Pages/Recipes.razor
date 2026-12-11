@@ -29,13 +29,21 @@
 				                    OnResetRequested="ResetRecipeFilters">
 					<fieldset class="table-filter-group">
 						<legend>Version type</legend>
-						<div class="table-filter-options">
+						<div class="table-filter-options table-filter-options--stacked">
 							@foreach (var versionType in Enum.GetValues<RecipeVersionType>())
 							{
 								var isSelected = _draftVersionTypeFilter.Contains(versionType);
+								var typeIcon = versionType switch
+								{
+									RecipeVersionType.Text => Icons.Material.Outlined.Description,
+									RecipeVersionType.Pdf => Icons.Material.Outlined.PictureAsPdf,
+									RecipeVersionType.Url => Icons.Material.Outlined.Language,
+									_ => Icons.Material.Outlined.HelpOutline
+								};
 								<label class="table-filter-option" @key="versionType">
 									<input type="checkbox" class="form-checkbox" checked="@isSelected"
 									       @onchange="args => SetVersionTypeFilter(versionType, args.Value is true)"/>
+									<MudIcon Icon="@typeIcon" Size="Size.Small" aria-hidden="true"/>
 									<span>@versionType</span>
 								</label>
 							}

@@ -138,6 +138,11 @@
     gap: 6px 12px;
 }
 
+.table-filter-options--stacked {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
 .table-filter-options--badges {
     display: flex;
     flex-wrap: wrap;
@@ -149,6 +154,14 @@
     align-items: center;
     gap: 6px;
     min-width: 0;
+}
+
+.table-filter-option .mud-icon-root {
+    color: var(--color-accent);
+}
+
+.table-filter-options--stacked .form-checkbox {
+    margin-right: 4px;
 }
 
 .table-filter-badge {
