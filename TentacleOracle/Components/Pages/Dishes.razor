@@ -19,7 +19,9 @@
             <div class="table-filter-anchor">
                 <button type="button" class="styled-button styled-button--icon" aria-label="Filter options"
                         aria-expanded="@_isFilterOpen" @onclick="ToggleFilterPopover">
-                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small"/>
+                    <MudIcon
+                        Icon="@(HasActiveFilters ? Icons.Material.Filled.FilterAltOff : Icons.Material.Filled.FilterAlt)"
+                        Size="Size.Small"/>
                 </button>
 
                 <TableFilterPopover IsOpen="@_isFilterOpen"

@@ -42,6 +42,8 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
 
     [Inject] private ILogger<Recipes> Logger { get; set; } = null!;
 
+    private bool HasActiveFilters => _activeVersionTypeFilter.Count > 0;
+
     private IReadOnlyList<Recipe>? FilteredRecipes =>
         _recipesLoaded
             ? _recipes

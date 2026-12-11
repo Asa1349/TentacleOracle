@@ -84,6 +84,14 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
 
     private bool CanClearMealPlan => !IsDisposed && !_mealPlanBusy && MealPlan.Entries.Count > 0;
 
+    private bool HasActiveFilters =>
+        _activeDietTypeFilter.Count > 0
+        || _activeNutritionTagFilter.Count > 0
+        || _activeKcalFilter.IsActive
+        || _activeEffortFilter.IsActive
+        || _activeRatingFilter.IsActive
+        || _activeHealthFilter.IsActive;
+
     private IReadOnlyList<Dish>? FilteredDishes =>
         _dishesLoaded
             ? MealPlan.Dishes
