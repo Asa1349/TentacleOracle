@@ -11,11 +11,11 @@
                     <button type="button" class="title-bar-button" aria-label="@FullScreenActionLabel"
                             title="@FullScreenActionLabel" @onclick="ToggleFullScreenAsync">
                         <MudIcon
-                            Icon="@(IsFullScreen ? Icons.Material.Filled.FullscreenExit : Icons.Material.Filled.Fullscreen)"
-                            Size="Size.Small"/>
+                            Icon="@(IsFullScreen ? Icons.Material.Filled.FullscreenExit : Icons.Material.Filled.Fullscreen)"/>
                     </button>
                     <button type="button" class="title-bar-button" aria-label="Close dialog"
-                            @onclick="Close">X
+                            @onclick="Close">
+                        <MudIcon Icon="@Icons.Material.Filled.Close"/>
                     </button>
                 </div>
             </header>

@@ -10,7 +10,8 @@
                 <h2 id="dish-dialog-title">@(IsEditing ? "Edit Dish" : "Add Dish")</h2>
                 <button type="button" class="title-bar-button" aria-label="Close dialog"
                         @onclick="Cancel"
-                        disabled="@_saving">X
+                        disabled="@_saving">
+                    <MudIcon Icon="@Icons.Material.Filled.Close"/>
                 </button>
             </header>
 

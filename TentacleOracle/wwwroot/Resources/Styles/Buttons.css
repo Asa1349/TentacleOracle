@@ -2,6 +2,7 @@
 :root {
     --button-standard-width: 220px;
     --button-icon-width: 30px;
+    --title-bar-icon-size: 1.1rem;
 }
 
 /* ========================
@@ -121,11 +122,12 @@
     border: 0;
     background: transparent;
     color: var(--color-text-secondary);
-    font: inherit;
-    font-size: 1.25rem;
-    font-weight: 700;
     line-height: 1;
     cursor: pointer;
+}
+
+.title-bar-button .mud-icon-root {
+    font-size: var(--title-bar-icon-size);
 }
 
 .title-bar-button:enabled:hover {

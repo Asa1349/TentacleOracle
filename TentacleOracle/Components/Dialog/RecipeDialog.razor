@@ -9,7 +9,8 @@
             <header class="dialog-header">
                 <h2 id="recipe-dialog-title">@(IsEditing ? "Edit Recipe" : "Add Recipe")</h2>
                 <button type="button" class="title-bar-button" aria-label="Close dialog"
-                        @onclick="CancelAsync" disabled="@_saving">X
+                        @onclick="CancelAsync" disabled="@_saving">
+                    <MudIcon Icon="@Icons.Material.Filled.Close"/>
                 </button>
             </header>
 
