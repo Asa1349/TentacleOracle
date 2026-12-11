@@ -1,5 +1,5 @@
 .print-options {
-    --print-action-width: 235px;
+    --print-action-width: var(--button-standard-width);
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--print-action-width);
     align-items: start;

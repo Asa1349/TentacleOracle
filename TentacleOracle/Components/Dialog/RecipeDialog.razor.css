@@ -11,11 +11,12 @@
     --recipe-focus-inset-bottom: 0;
     --recipe-focus-inset-left: 0;
     --recipe-focus-border-width: 2px;
+    --recipe-action-width: var(--button-standard-width);
 }
 
 .recipe-dialog-fields {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 235px;
+    grid-template-columns: minmax(0, 1fr) var(--recipe-action-width);
     align-items: start;
     gap: 40px;
     max-height: min(72vh, 900px);
@@ -136,7 +137,7 @@
 }
 
 .recipe-dialog-actions .styled-button {
-    width: min(235px, 100%);
+    width: min(var(--recipe-action-width), 100%);
     margin: 0;
 }
 
@@ -156,7 +157,7 @@
 }
 
 .recipe-version-actions .styled-button {
-    width: min(235px, 100%);
+    width: min(var(--recipe-action-width), 100%);
     margin: 0;
 }
 

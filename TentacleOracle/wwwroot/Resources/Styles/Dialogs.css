@@ -121,9 +121,9 @@
 }
 
 .message-box .dialog-actions .styled-button {
-    width: min(220px, calc(50% - 7px));
-    flex: 0 0 220px;
-    max-width: calc(50% - 7px);
+    width: min(var(--button-standard-width), 100%);
+    flex: 0 0 var(--button-standard-width);
+    max-width: var(--button-standard-width);
     margin: 0;
 }
 

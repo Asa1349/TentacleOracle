@@ -135,7 +135,7 @@
 }
 
 .recipe-version-footer .styled-button {
-    width: min(235px, 100%);
+    width: min(var(--button-standard-width), 100%);
     margin: 0 0 0 auto;
     flex: 0 0 auto;
 }
