@@ -22,6 +22,39 @@
     flex-direction: column;
 }
 
+.page-table-header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.page-table-header > h2 {
+    margin: 0;
+}
+
+.table-search-input {
+    width: min(240px, 100%);
+    min-width: 150px;
+    height: 34px;
+    margin-top: 4px;
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-surface-alt);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+}
+
+.table-search-input::placeholder {
+    color: var(--color-text);
+}
+
+.table-search-input:focus-visible {
+    outline: 1px solid var(--color-text);
+    outline-offset: 1px;
+}
+
 /* ========================
    General Content
 ======================== */

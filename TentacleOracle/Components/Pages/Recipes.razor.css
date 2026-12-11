@@ -6,9 +6,6 @@
     min-height: 240px;
 }
 
-.recipes-page > h2 {
-    margin: 0;
-}
 
 .recipes-page > .table-container {
     height: auto;

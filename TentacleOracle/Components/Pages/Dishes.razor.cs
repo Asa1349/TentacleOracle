@@ -70,7 +70,14 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
     private bool CanClearMealPlan => !IsDisposed && !_mealPlanBusy && MealPlan.Entries.Count > 0;
 
     private IReadOnlyList<Dish>? FilteredDishes =>
-        _dishesLoaded ? GetFilteredDishes(MealPlan.Dishes) : null;
+        _dishesLoaded
+            ? MealPlan.Dishes.FilterBySearch(
+                _searchTerm,
+                dish => dish.Name,
+                dish => dish.Category,
+                dish => string.Join(", ", dish.DietType.Select(type => type.GetDisplayName())),
+                dish => string.Join(", ", dish.NutritionTags.Select(tag => tag.GetDisplayName())))
+            : null;
 
     private string? SelectedGeneratedDishElementId => _selectedMealPlanEntryId is { } id
         ? $"generated-dish-{id}"
@@ -78,24 +85,6 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
 
     private double? GetDishStarRating(Dish dish) => dish.GetAverageStarRating(_ratingFieldEnabled);
 
-    private IReadOnlyList<Dish> GetFilteredDishes(IReadOnlyList<Dish> dishes)
-    {
-        if (string.IsNullOrWhiteSpace(_searchTerm)) return dishes;
-
-        var term = _searchTerm.Trim();
-        return dishes.Where(dish => DishMatchesSearch(dish, term)).ToList();
-    }
-
-    private static bool DishMatchesSearch(Dish dish, string term)
-    {
-        if (dish.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase)) return true;
-        if (dish.Category.Contains(term, StringComparison.CurrentCultureIgnoreCase)) return true;
-        if (dish.DietType.Any(type => type.GetDisplayName().Contains(term, StringComparison.CurrentCultureIgnoreCase)))
-            return true;
-
-        return dish.NutritionTags.Any(tag =>
-            tag.GetDisplayName().Contains(term, StringComparison.CurrentCultureIgnoreCase));
-    }
 
     private static int GetHealthRating(Dish dish) =>
         Math.Clamp(dish.HealthRating ?? GetDummyHealthRating(dish), 0, 100);

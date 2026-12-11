@@ -5,6 +5,7 @@ using TentacleOracle.Components.Controls;
 using TentacleOracle.Components.Dialog;
 using TentacleOracle.Components.Shared;
 using TentacleOracle.Enums;
+using TentacleOracle.Extensions;
 using TentacleOracle.Interfaces;
 using TentacleOracle.Models;
 using TentacleOracle.Services;
@@ -27,6 +28,7 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
     private string? _loadError;
     private List<Recipe> _recipes = [];
     private bool _recipesLoaded;
+    private string _searchTerm = string.Empty;
 
     [Inject] private IRecipeService RecipeService { get; set; } = null!;
 
@@ -36,6 +38,15 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
 
     [Inject] private ILogger<Recipes> Logger { get; set; } = null!;
 
+    private IReadOnlyList<Recipe>? FilteredRecipes =>
+        _recipesLoaded
+            ? _recipes.FilterBySearch(
+                _searchTerm,
+                recipe => recipe.Name,
+                recipe => recipe.Dish?.Name,
+                recipe => string.Join(' ', recipe.Versions.Select(version => version.Name)))
+            : null;
+
     private void SelectRecipe(Recipe recipe)
     {
         if (!IsDisposed) RecipeStateService.SelectRecipe(recipe);
@@ -43,6 +54,7 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
 
     private string GetRecipeRowClass(Recipe recipe) =>
         recipe.Id == RecipeStateService.SelectedRecipe?.Id ? "selected" : string.Empty;
+
 
     private async Task OpenVersionAsync(Recipe recipe, RecipeVersion version)
     {

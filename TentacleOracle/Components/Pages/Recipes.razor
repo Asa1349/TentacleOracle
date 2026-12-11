@@ -5,11 +5,19 @@
 @inherits TentacleOracle.Components.Base.BasePageWithControlsComponent<TentacleOracle.Components.Controls.RecipesControls>
 
 <div class="recipes-page">
-	<h2>Recipes</h2>
+	<div class="page-table-header">
+		<h2>Recipes</h2>
+		<input class="table-search-input"
+		       type="search"
+		       placeholder="Search..."
+		       aria-label="Search"
+		       @bind="_searchTerm"
+		       @bind:event="oninput"/>
+	</div>
 
 	<div class="table-container">
 		<SortableTable TItem="Recipe"
-		               Items="@(_recipesLoaded ? _recipes : null)"
+		               Items="@FilteredRecipes"
 		               Columns="@RecipeColumns"
 		               HasError="@(_loadError is not null)"
 		               RowClassSelector="@GetRecipeRowClass"
