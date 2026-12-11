@@ -14,9 +14,33 @@
 			       aria-label="Search"
 			       @bind="_searchTerm"
 			       @bind:event="oninput"/>
-			<button type="button" class="styled-button styled-button--icon" aria-label="Filter options">
-				<MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small"/>
-			</button>
+			<div class="table-filter-anchor">
+				<button type="button" class="styled-button styled-button--icon" aria-label="Filter options"
+				        aria-expanded="@_isFilterOpen" @onclick="ToggleFilterPopover">
+					<MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small"/>
+				</button>
+
+				<TableFilterPopover IsOpen="@_isFilterOpen"
+				                    Title="Recipe filters"
+				                    OnCloseRequested="CloseFilterPopover"
+				                    OnApplyRequested="ApplyRecipeFilters"
+				                    OnResetRequested="ResetRecipeFilters">
+					<fieldset class="table-filter-group">
+						<legend>Version type</legend>
+						<div class="table-filter-options">
+							@foreach (var versionType in Enum.GetValues<RecipeVersionType>())
+							{
+								var isSelected = _draftVersionTypeFilter.Contains(versionType);
+								<label class="table-filter-option" @key="versionType">
+									<input type="checkbox" class="form-checkbox" checked="@isSelected"
+									       @onchange="args => SetVersionTypeFilter(versionType, args.Value is true)"/>
+									<span>@versionType</span>
+								</label>
+							}
+						</div>
+					</fieldset>
+				</TableFilterPopover>
+			</div>
 		</div>
 	</div>
 

@@ -16,9 +16,107 @@
                    aria-label="Search"
                    @bind="_searchTerm"
                    @bind:event="oninput"/>
-            <button type="button" class="styled-button styled-button--icon" aria-label="Filter options">
-                <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small"/>
-            </button>
+            <div class="table-filter-anchor">
+                <button type="button" class="styled-button styled-button--icon" aria-label="Filter options"
+                        aria-expanded="@_isFilterOpen" @onclick="ToggleFilterPopover">
+                    <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small"/>
+                </button>
+
+                <TableFilterPopover IsOpen="@_isFilterOpen"
+                                    Title="Dish filters"
+                                    OnCloseRequested="CloseFilterPopover"
+                                    OnApplyRequested="ApplyDishFilters"
+                                    OnResetRequested="ResetDishFilters">
+                    <fieldset class="table-filter-group">
+                        <legend>Diet type</legend>
+                        <div class="table-filter-options table-filter-options--badges">
+                            @foreach (var dietType in Enum.GetValues<DietType>())
+                            {
+                                var isSelected = _draftDietTypeFilter.Contains(dietType);
+                                <button type="button"
+                                        class="text-badge table-filter-badge @(isSelected ? "is-active" : "is-inactive")"
+                                        aria-pressed="@isSelected"
+                                        @key="dietType"
+                                        @onclick="() => SetDietTypeFilter(dietType, !isSelected)">
+                                    @dietType.GetDisplayName()
+                                </button>
+                            }
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="table-filter-group">
+                        <legend>Nutrition tags</legend>
+                        <div class="table-filter-options table-filter-options--badges">
+                            @foreach (var nutritionTag in Enum.GetValues<DishNutritionTag>())
+                            {
+                                var isSelected = _draftNutritionTagFilter.Contains(nutritionTag);
+                                <button type="button"
+                                        class="text-badge table-filter-badge @(isSelected ? "is-active" : "is-inactive")"
+                                        aria-pressed="@isSelected"
+                                        @key="nutritionTag"
+                                        @onclick="() => SetNutritionTagFilter(nutritionTag, !isSelected)">
+                                    @nutritionTag.GetDisplayName()
+                                </button>
+                            }
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="table-filter-group table-filter-group--inline">
+                        <legend>kcal</legend>
+                        <div class="table-filter-numeric">
+                            <InputSelect @bind-Value="_draftKcalFilter.Comparison" aria-label="kcal comparison">
+                                @foreach (var comparison in Enum.GetValues<FilterComparison>())
+                                {
+                                    <option value="@comparison">@GetComparisonLabel(comparison)</option>
+                                }
+                            </InputSelect>
+                            <InputNumber @bind-Value="_draftKcalFilter.Value" aria-label="kcal value" min="0"/>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="table-filter-group table-filter-group--inline">
+                        <legend>Effort</legend>
+                        <div class="table-filter-numeric">
+                            <InputSelect @bind-Value="_draftEffortFilter.Comparison" aria-label="effort comparison">
+                                @foreach (var comparison in Enum.GetValues<FilterComparison>())
+                                {
+                                    <option value="@comparison">@GetComparisonLabel(comparison)</option>
+                                }
+                            </InputSelect>
+                            <InputNumber @bind-Value="_draftEffortFilter.Value" aria-label="effort value" min="0"
+                                         max="5"/>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="table-filter-group table-filter-group--inline">
+                        <legend>Rating</legend>
+                        <div class="table-filter-numeric">
+                            <InputSelect @bind-Value="_draftRatingFilter.Comparison" aria-label="rating comparison">
+                                @foreach (var comparison in Enum.GetValues<FilterComparison>())
+                                {
+                                    <option value="@comparison">@GetComparisonLabel(comparison)</option>
+                                }
+                            </InputSelect>
+                            <InputNumber @bind-Value="_draftRatingFilter.Value" aria-label="rating value" min="0"
+                                         max="5" step="0.5"/>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="table-filter-group table-filter-group--inline">
+                        <legend>Health</legend>
+                        <div class="table-filter-numeric">
+                            <InputSelect @bind-Value="_draftHealthFilter.Comparison" aria-label="health comparison">
+                                @foreach (var comparison in Enum.GetValues<FilterComparison>())
+                                {
+                                    <option value="@comparison">@GetComparisonLabel(comparison)</option>
+                                }
+                            </InputSelect>
+                            <InputNumber @bind-Value="_draftHealthFilter.Value" aria-label="health value" min="0"
+                                         max="100"/>
+                        </div>
+                    </fieldset>
+                </TableFilterPopover>
+            </div>
         </div>
     </div>
 

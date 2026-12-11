@@ -1,0 +1,29 @@
+@if (IsOpen)
+{
+    <button type="button" class="table-filter-backdrop" aria-label="Close filter" @onclick="OnCloseRequested"></button>
+    <section class="table-filter-popover" role="dialog" aria-label="@Title" @onclick:stopPropagation="true">
+        <p class="table-filter-title">@Title</p>
+        <div class="table-filter-content">
+            @ChildContent
+        </div>
+        <div class="table-filter-popover-actions">
+            <button type="button" class="styled-button" @onclick="OnApplyRequested">Filter</button>
+            <button type="button" class="styled-button" @onclick="OnResetRequested">Reset</button>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+
+    [Parameter] public string Title { get; set; } = "Filters";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public EventCallback OnCloseRequested { get; set; }
+
+    [Parameter] public EventCallback OnApplyRequested { get; set; }
+
+    [Parameter] public EventCallback OnResetRequested { get; set; }
+}
+

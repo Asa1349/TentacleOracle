@@ -14,13 +14,28 @@ namespace TentacleOracle.Components.Pages;
 
 public partial class Dishes : BasePageWithControlsComponent<DishesControls>
 {
+    private readonly HashSet<DietType> _activeDietTypeFilter = [];
+    private readonly ValueComparisonFilter<int> _activeEffortFilter = new();
+    private readonly ValueComparisonFilter<int> _activeHealthFilter = new();
+    private readonly ValueComparisonFilter<int> _activeKcalFilter = new();
+    private readonly HashSet<DishNutritionTag> _activeNutritionTagFilter = [];
+    private readonly ValueComparisonFilter<double> _activeRatingFilter = new();
+
+    private readonly HashSet<DietType> _draftDietTypeFilter = [];
+    private readonly ValueComparisonFilter<int> _draftEffortFilter = new();
+    private readonly ValueComparisonFilter<int> _draftHealthFilter = new();
+    private readonly ValueComparisonFilter<int> _draftKcalFilter = new();
+    private readonly HashSet<DishNutritionTag> _draftNutritionTagFilter = [];
+    private readonly ValueComparisonFilter<double> _draftRatingFilter = new();
     private bool _dishesLoaded;
+    private bool _isFilterOpen;
     private string? _loadError;
     private bool _mealPlanBusy;
     private string? _mealPlanError;
 
     private IReadOnlyList<bool> _ratingFieldEnabled = new AppSettings().RatingFieldEnabled;
     private string _searchTerm = string.Empty;
+
     private int? _selectedMealPlanEntryId;
 
     public Dishes()
@@ -71,12 +86,14 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
 
     private IReadOnlyList<Dish>? FilteredDishes =>
         _dishesLoaded
-            ? MealPlan.Dishes.FilterBySearch(
-                _searchTerm,
-                dish => dish.Name,
-                dish => dish.Category,
-                dish => string.Join(", ", dish.DietType.Select(type => type.GetDisplayName())),
-                dish => string.Join(", ", dish.NutritionTags.Select(tag => tag.GetDisplayName())))
+            ? MealPlan.Dishes
+                .FilterBySearch(
+                    _searchTerm,
+                    dish => dish.Name,
+                    dish => dish.Category,
+                    dish => string.Join(", ", dish.DietType.Select(type => type.GetDisplayName())),
+                    dish => string.Join(", ", dish.NutritionTags.Select(tag => tag.GetDisplayName())))
+                .ApplyPredicates(MatchesDishFilters)
             : null;
 
     private string? SelectedGeneratedDishElementId => _selectedMealPlanEntryId is { } id
@@ -84,6 +101,109 @@ public partial class Dishes : BasePageWithControlsComponent<DishesControls>
         : null;
 
     private double? GetDishStarRating(Dish dish) => dish.GetAverageStarRating(_ratingFieldEnabled);
+
+    private static string GetComparisonLabel(FilterComparison comparison) => comparison switch
+    {
+        FilterComparison.Equal => "=",
+        FilterComparison.GreaterThan => ">",
+        FilterComparison.GreaterThanOrEqual => ">=",
+        FilterComparison.LessThan => "<",
+        FilterComparison.LessThanOrEqual => "<=",
+        _ => "="
+    };
+
+    private bool MatchesDishFilters(Dish dish)
+    {
+        if (_activeDietTypeFilter.Count > 0 && !dish.DietType.Any(_activeDietTypeFilter.Contains)) return false;
+        if (_activeNutritionTagFilter.Count > 0 &&
+            !dish.NutritionTags.Any(_activeNutritionTagFilter.Contains)) return false;
+        if (!dish.Kcal.MatchesFilter(_activeKcalFilter)) return false;
+        if (!dish.Effort.MatchesFilter(_activeEffortFilter)) return false;
+        if (!GetDishStarRating(dish).MatchesFilter(_activeRatingFilter)) return false;
+
+        return GetHealthRating(dish).MatchesFilter(_activeHealthFilter);
+    }
+
+    private void ToggleFilterPopover()
+    {
+        if (_isFilterOpen)
+        {
+            _isFilterOpen = false;
+            return;
+        }
+
+        SyncDraftFiltersFromActive();
+        _isFilterOpen = true;
+    }
+
+    private void CloseFilterPopover() => _isFilterOpen = false;
+
+    private void ApplyDishFilters()
+    {
+        _activeDietTypeFilter.Clear();
+        _activeDietTypeFilter.UnionWith(_draftDietTypeFilter);
+
+        _activeNutritionTagFilter.Clear();
+        _activeNutritionTagFilter.UnionWith(_draftNutritionTagFilter);
+
+        CopyComparisonFilter(_draftKcalFilter, _activeKcalFilter);
+        CopyComparisonFilter(_draftEffortFilter, _activeEffortFilter);
+        CopyComparisonFilter(_draftRatingFilter, _activeRatingFilter);
+        CopyComparisonFilter(_draftHealthFilter, _activeHealthFilter);
+
+        _isFilterOpen = false;
+    }
+
+    private void ResetDishFilters()
+    {
+        _activeDietTypeFilter.Clear();
+        _activeNutritionTagFilter.Clear();
+        _activeKcalFilter.Clear();
+        _activeEffortFilter.Clear();
+        _activeRatingFilter.Clear();
+        _activeHealthFilter.Clear();
+
+        SyncDraftFiltersFromActive();
+        _isFilterOpen = false;
+    }
+
+    private void SetDietTypeFilter(DietType dietType, bool selected) =>
+        SetSelection(_draftDietTypeFilter, dietType, selected);
+
+    private void SetNutritionTagFilter(DishNutritionTag nutritionTag, bool selected) =>
+        SetSelection(_draftNutritionTagFilter, nutritionTag, selected);
+
+    private void SyncDraftFiltersFromActive()
+    {
+        _draftDietTypeFilter.Clear();
+        _draftDietTypeFilter.UnionWith(_activeDietTypeFilter);
+
+        _draftNutritionTagFilter.Clear();
+        _draftNutritionTagFilter.UnionWith(_activeNutritionTagFilter);
+
+        CopyComparisonFilter(_activeKcalFilter, _draftKcalFilter);
+        CopyComparisonFilter(_activeEffortFilter, _draftEffortFilter);
+        CopyComparisonFilter(_activeRatingFilter, _draftRatingFilter);
+        CopyComparisonFilter(_activeHealthFilter, _draftHealthFilter);
+    }
+
+    private static void SetSelection<T>(HashSet<T> target, T value, bool selected) where T : notnull
+    {
+        if (selected)
+        {
+            target.Add(value);
+            return;
+        }
+
+        target.Remove(value);
+    }
+
+    private static void CopyComparisonFilter<T>(ValueComparisonFilter<T> source, ValueComparisonFilter<T> target)
+        where T : struct, IComparable<T>
+    {
+        target.Comparison = source.Comparison;
+        target.Value = source.Value;
+    }
 
 
     private static int GetHealthRating(Dish dish) =>

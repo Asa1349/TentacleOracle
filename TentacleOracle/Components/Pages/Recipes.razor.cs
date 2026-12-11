@@ -25,6 +25,10 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
         }
     ];
 
+    private readonly HashSet<RecipeVersionType> _activeVersionTypeFilter = [];
+    private readonly HashSet<RecipeVersionType> _draftVersionTypeFilter = [];
+    private bool _isFilterOpen;
+
     private string? _loadError;
     private List<Recipe> _recipes = [];
     private bool _recipesLoaded;
@@ -40,12 +44,60 @@ public partial class Recipes : BasePageWithControlsComponent<RecipesControls>
 
     private IReadOnlyList<Recipe>? FilteredRecipes =>
         _recipesLoaded
-            ? _recipes.FilterBySearch(
-                _searchTerm,
-                recipe => recipe.Name,
-                recipe => recipe.Dish?.Name,
-                recipe => string.Join(' ', recipe.Versions.Select(version => version.Name)))
+            ? _recipes
+                .FilterBySearch(
+                    _searchTerm,
+                    recipe => recipe.Name,
+                    recipe => recipe.Dish?.Name,
+                    recipe => string.Join(' ', recipe.Versions.Select(version => version.Name)))
+                .ApplyPredicates(MatchesRecipeFilters)
             : null;
+
+    private bool MatchesRecipeFilters(Recipe recipe)
+    {
+        if (_activeVersionTypeFilter.Count == 0) return true;
+        return recipe.Versions.Any(version => _activeVersionTypeFilter.Contains(version.Type));
+    }
+
+    private void ToggleFilterPopover()
+    {
+        if (_isFilterOpen)
+        {
+            _isFilterOpen = false;
+            return;
+        }
+
+        _draftVersionTypeFilter.Clear();
+        _draftVersionTypeFilter.UnionWith(_activeVersionTypeFilter);
+        _isFilterOpen = true;
+    }
+
+    private void CloseFilterPopover() => _isFilterOpen = false;
+
+    private void ApplyRecipeFilters()
+    {
+        _activeVersionTypeFilter.Clear();
+        _activeVersionTypeFilter.UnionWith(_draftVersionTypeFilter);
+        _isFilterOpen = false;
+    }
+
+    private void ResetRecipeFilters()
+    {
+        _activeVersionTypeFilter.Clear();
+        _draftVersionTypeFilter.Clear();
+        _isFilterOpen = false;
+    }
+
+    private void SetVersionTypeFilter(RecipeVersionType versionType, bool selected)
+    {
+        if (selected)
+        {
+            _draftVersionTypeFilter.Add(versionType);
+            return;
+        }
+
+        _draftVersionTypeFilter.Remove(versionType);
+    }
 
     private void SelectRecipe(Recipe recipe)
     {
